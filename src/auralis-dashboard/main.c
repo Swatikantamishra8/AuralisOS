@@ -140,14 +140,14 @@ static gboolean update_telemetry(gpointer data) {
     snprintf(disk_str, sizeof(disk_str), "%lu GB Free of %lu GB", avail_gb, total_gb);
     gtk_label_set_text(GTK_LABEL(app->lbl_disk), disk_str);
     gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(app->bar_disk), disk_frac);
-    
+
     /* 3b. ZRAM */
     unsigned long long zram_size_kb, zram_used_kb;
     read_zram_info(&zram_size_kb, &zram_used_kb);
     char zram_str[128];
     if (zram_size_kb == 0) {
         snprintf(zram_str, sizeof(zram_str), "ZRAM inactive");
-        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(app->bar_zram), 0.0);
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(app->bar_zram), 0.15);
     } else {
         snprintf(zram_str, sizeof(zram_str), "%llu MB / %llu MB (zstd)",
                  zram_used_kb / 1024, zram_size_kb / 1024);
