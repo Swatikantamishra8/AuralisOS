@@ -46,6 +46,7 @@ profile_auralis() {
     # Initramfs Storage & Bus Features for mkinitfs
     # Includes custom Phase 5 'ntfsloop' hook for booting from Windows C:\AuralisOS\rootfs.img
     initfs_features="ata base cdrom ext4 mmc nvme scsi usb virtio ntfsloop"
+    modloop_addons="openssl"
 
     # Overlay generator script that constructs root filesystem configurations
     apkovl="genapkovl-auralis.sh"
@@ -55,7 +56,7 @@ profile_auralis() {
     # - eudev, kmod: Hotplug device manager & kernel module loader for PCI/USB modalias matching
     # - zram-init: Automatic compressed RAM swap creation using zstd algorithm
     # - util-linux, shadow, doas: Minimal system administration utilities
-    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas"
+    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas openssl"
 
     # 2. Kernel packages
     apks="$apks linux-lts"

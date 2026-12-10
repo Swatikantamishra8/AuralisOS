@@ -113,6 +113,7 @@ busybox-extras
 shadow
 doas
 sudo
+openssl
 wayfire
 wayfire-plugins-extra
 seatd
