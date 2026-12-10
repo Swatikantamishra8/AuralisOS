@@ -147,7 +147,7 @@ static gboolean update_telemetry(gpointer data) {
     char zram_str[128];
     if (zram_size_kb == 0) {
         snprintf(zram_str, sizeof(zram_str), "ZRAM inactive");
-        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(app->bar_zram), 0.15);
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(app->bar_zram), 0.0);
     } else {
         snprintf(zram_str, sizeof(zram_str), "%llu MB / %llu MB (zstd)",
                  zram_used_kb / 1024, zram_size_kb / 1024);
