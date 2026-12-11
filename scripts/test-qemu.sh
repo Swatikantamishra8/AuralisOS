@@ -56,6 +56,8 @@ elif [ "$TARGET_INPUT" = "vm" ]; then
     ISO_FILE="${DIST_DIR}/auralis-os-vm-x86_64.iso"
 elif [ "$TARGET_INPUT" = "metal" ]; then
     ISO_FILE="${DIST_DIR}/auralis-os-metal-x86_64.iso"
+elif [ "$(basename "$TARGET_INPUT")" = "auralis-os-debian-x86_64.iso" ] || [ "$TARGET_INPUT" = "debian" ]; then
+    ISO_FILE="${DIST_DIR}/auralis-os-debian-x86_64.iso"
 else
     # Auto-detect existing ISO in dist
     ISO_FILE="$(find "${DIST_DIR}" -maxdepth 1 -name "*.iso" 2>/dev/null | head -n1 || true)"
@@ -70,8 +72,15 @@ echo -e "${CYAN}================================================================
 
 if [ -z "$ISO_FILE" ] || [ ! -f "$ISO_FILE" ]; then
     echo -e "${RED}[!] Target ISO file does not exist: ${ISO_FILE}${RESET}"
-    echo -e "    Please run ${CYAN}make iso-vm${RESET} or ${CYAN}make iso-metal${RESET} before launching test."
-    exit 1
+
+    if [ "$(basename "$ISO_FILE")" = "auralis-os-debian-x86_64.iso" ]; then
+	echo -e "    Please run ${CYAN}make iso-debian${RESET} to build the Debian ISO."
+    else
+	echo -e "    Please run ${CYAN}make iso-vm${RESET} or ${CYAN}make iso-metal${RESET} before launching test."
+    fi
+
+
+   exit 1
 fi
 
 # ==============================================================================
