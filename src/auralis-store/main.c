@@ -19,6 +19,7 @@
 #include <sys/types.h>
 
 #include <gtk/gtk.h>
+#include <glib/gstdio.h>
 
 /* Data structures for Subsystem Engines */
 typedef struct {
@@ -62,6 +63,7 @@ typedef struct {
     char size_str[32];
     char description[256];
     char download_url[512];
+    char sha256[65];             /* expected SHA-256 of the download (64 hex chars) */
     GtkWidget *card_widget;
 } CatalogApp;
 
@@ -187,33 +189,36 @@ static void load_catalog_apps(void) {
         const char *id; const char *name; const char *version;
         const char *category; const char *platform; const char *engine;
         const char *icon; const char *filename; const char *size;
-        const char *desc; const char *url;
+        const char *desc; const char *url; const char *sha256;
     } default_apps[] = {
         { "7zip", "7-Zip Archiver", "24.08", "Utilities", "windows", "wine",
           "package-x-generic", "7z2408-x64.exe", "1.6 MB",
           "High-compression multi-format file archiver (7z, zip, tar, wim).",
-          "https://www.7-zip.org/a/7z2408-x64.exe" },
+          "https://www.7-zip.org/a/7z2408-x64.exe", "" },
         { "notepadpp", "Notepad++", "8.6.9", "Development", "windows", "wine",
           "accessories-text-editor", "npp.8.6.9.Installer.x64.exe", "4.5 MB",
           "Feature-rich source code and text editor with syntax highlighting.",
-          "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.6.9/npp.8.6.9.Installer.x64.exe" },
+          "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.6.9/npp.8.6.9.Installer.x64.exe",
+          "3fd473e00fa464f18af2dd930cf5bdba0709fdd841631598acccdb04c32a5cd2" },
         { "vlc", "VLC Media Player", "3.0.21", "Multimedia", "windows", "wine",
           "multimedia-player", "vlc-3.0.21-win64.exe", "42 MB",
           "Universal open-source multimedia player playing nearly all video codecs.",
-          "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe" },
+          "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe",
+          "9742689a50e96ddc04d80ceff046b28da2beefd617be18166f8c5e715ec60c59" },
         { "organicmaps", "Organic Maps", "2024.10", "Navigation", "android", "waydroid",
           "applications-internet", "OrganicMaps.apk", "68 MB",
           "Fast, completely offline privacy-first navigation maps powered by OpenStreetMap.",
-          "https://github.com/organicmaps/organicmaps/releases" },
+          "https://github.com/organicmaps/organicmaps/releases", "" },
         { "obsidian", "Obsidian Notes", "1.7.4", "Productivity", "linux", "distrobox",
           "text-x-generic", "obsidian_1.7.4_amd64.deb", "88 MB",
           "Knowledge base that works on top of local plain text Markdown files.",
-          "https://github.com/obsidianmd/obsidian-releases" },
+          "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.7.4/obsidian_1.7.4_amd64.deb",
+          "79efb6b67f453bc1e9f95f6527f66da69ab0fa71ce758e8e1a51fba2bde63209" },
         { "platypus", "Platypus Mac", "5.4.1", "Developer Tools", "macos", "darling",
           "system-run", "platypus5.4.1.dmg", "6.8 MB",
           "Developer tool creating native macOS applications from shell scripts.",
-          "https://sveinbjorn.org/files/software/platypus/platypus5.4.1.dmg" },
-        { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL }
+          "https://sveinbjorn.org/files/software/platypus/platypus5.4.1.dmg", "" },
+        { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL }
     };
 
     for (int i = 0; default_apps[i].id != NULL; i++) {
@@ -229,6 +234,7 @@ static void load_catalog_apps(void) {
         strncpy(app->size_str, default_apps[i].size, sizeof(app->size_str) - 1);
         strncpy(app->description, default_apps[i].desc, sizeof(app->description) - 1);
         strncpy(app->download_url, default_apps[i].url, sizeof(app->download_url) - 1);
+        strncpy(app->sha256, default_apps[i].sha256, sizeof(app->sha256) - 1);
         catalog_apps = g_list_append(catalog_apps, app);
     }
 
@@ -238,23 +244,122 @@ static void load_catalog_apps(void) {
 /* ------------------------------------------------------------------------------
  * Curated App Installation & Download Handler
  * ------------------------------------------------------------------------------ */
-static gboolean on_app_install_finished(gpointer data) {
-    GtkButton *btn = GTK_BUTTON(data);
-    gtk_button_set_label(btn, "Installed ✓");
+typedef struct {
+    CatalogApp *app;
+    GtkButton  *btn;
+    char       *part_path;   /* download goes here first */
+    char       *final_path;  /* renamed to this only after the checksum matches */
+} InstallJob;
+
+static void install_job_free(InstallJob *job) {
+    g_object_unref(job->btn);
+    g_free(job->part_path);
+    g_free(job->final_path);
+    g_free(job);
+}
+
+static void set_install_state(GtkButton *btn, const char *label) {
+    gtk_button_set_label(btn, label);
     gtk_widget_set_sensitive(GTK_WIDGET(btn), TRUE);
-    return G_SOURCE_REMOVE;
+}
+
+static gboolean is_sha256_hex(const char *s) {
+    if (!s || strlen(s) != 64) return FALSE;
+    for (int i = 0; i < 64; i++)
+        if (!g_ascii_isxdigit(s[i])) return FALSE;
+    return TRUE;
+}
+
+/* Returns TRUE when the SHA-256 of the file at path equals expected (hex, any case). */
+static gboolean file_sha256_matches(const char *path, const char *expected, char **actual_out) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return FALSE;
+
+    GChecksum *ck = g_checksum_new(G_CHECKSUM_SHA256);
+    guchar buf[65536];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), f)) > 0)
+        g_checksum_update(ck, buf, (gssize)n);
+    gboolean read_ok = !ferror(f);
+    fclose(f);
+
+    const char *actual = g_checksum_get_string(ck);
+    gboolean match = read_ok && g_ascii_strcasecmp(actual, expected) == 0;
+    if (actual_out) *actual_out = g_strdup(actual);
+    g_checksum_free(ck);
+    return match;
+}
+
+static void on_download_finished(GObject *source, GAsyncResult *res, gpointer data) {
+    InstallJob *job = data;
+    GError *err = NULL;
+
+    if (!g_subprocess_wait_check_finish(G_SUBPROCESS(source), res, &err)) {
+        g_warning("auralis-store: download of %s failed: %s", job->app->download_url, err->message);
+        g_clear_error(&err);
+        g_unlink(job->part_path);
+        set_install_state(job->btn, "Download failed ✗");
+        goto out;
+    }
+
+    char *actual = NULL;
+    if (!file_sha256_matches(job->part_path, job->app->sha256, &actual)) {
+        g_warning("auralis-store: checksum mismatch for %s (expected %s, got %s). File deleted.",
+                  job->app->filename, job->app->sha256, actual ? actual : "unreadable");
+        g_free(actual);
+        g_unlink(job->part_path);
+        set_install_state(job->btn, "Checksum mismatch ✗");
+        goto out;
+    }
+    g_free(actual);
+
+    if (g_rename(job->part_path, job->final_path) != 0) {
+        g_warning("auralis-store: could not move %s into place", job->part_path);
+        g_unlink(job->part_path);
+        set_install_state(job->btn, "Install failed ✗");
+        goto out;
+    }
+
+    /* Verified: hand the file to the router (argv, no shell) */
+    char *router_argv[] = { "auralis-router", job->final_path, NULL };
+    if (!g_spawn_async(NULL, router_argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &err)) {
+        g_warning("auralis-store: could not start auralis-router: %s", err->message);
+        g_clear_error(&err);
+        set_install_state(job->btn, "Downloaded (launch failed)");
+        goto out;
+    }
+    set_install_state(job->btn, "Installed ✓");
+
+out:
+    g_object_unref(source);
+    install_job_free(job);
 }
 
 static void on_app_install_clicked(GtkButton *btn, gpointer user_data) {
     CatalogApp *app = (CatalogApp *)user_data;
     if (!app) return;
 
-    /* Instant visual feedback */
+    /* Never download or run anything that cannot be verified */
+    if (!is_sha256_hex(app->sha256)) {
+        g_warning("auralis-store: no valid sha256 for '%s'; refusing to install", app->id);
+        gtk_button_set_label(btn, "No checksum ✗");
+        return;
+    }
+    if (!g_str_has_prefix(app->download_url, "https://")) {
+        g_warning("auralis-store: '%s' is not an https URL; refusing to install", app->download_url);
+        gtk_button_set_label(btn, "Insecure URL ✗");
+        return;
+    }
+    /* The filename comes from the catalog: it must not contain a path */
+    if (app->filename[0] == '\0' || strchr(app->filename, '/') != NULL ||
+        strcmp(app->filename, ".") == 0 || strcmp(app->filename, "..") == 0) {
+        g_warning("auralis-store: invalid filename '%s'", app->filename);
+        gtk_button_set_label(btn, "Invalid file ✗");
+        return;
+    }
+
     gtk_widget_set_sensitive(GTK_WIDGET(btn), FALSE);
     gtk_button_set_label(btn, "Installing...");
-
-    /* Reset button after launch */
-    g_timeout_add_seconds(6, on_app_install_finished, btn);
 
     /* Ensure required subsystem engine is mounted */
     if (!check_subsystem_mounted(app->engine)) {
@@ -263,21 +368,45 @@ static void on_app_install_clicked(GtkButton *btn, gpointer user_data) {
         g_spawn_command_line_sync(hyd_cmd, NULL, NULL, NULL, NULL);
     }
 
-    /* Download binary to ~/Downloads/ and launch with auralis-router */
-    const char *home = g_get_home_dir();
-    char dl_dir[256];
-    snprintf(dl_dir, sizeof(dl_dir), "%s/Downloads", home);
+    char *dl_dir = g_build_filename(g_get_home_dir(), "Downloads", NULL);
     g_mkdir_with_parents(dl_dir, 0755);
 
-    char target_path[512];
-    snprintf(target_path, sizeof(target_path), "%s/%s", dl_dir, app->filename);
+    InstallJob *job = g_new0(InstallJob, 1);
+    job->app = app;
+    job->btn = g_object_ref(btn);
+    job->final_path = g_build_filename(dl_dir, app->filename, NULL);
+    job->part_path = g_strconcat(job->final_path, ".part", NULL);
+    g_free(dl_dir);
+    g_unlink(job->part_path);
 
-    char run_cmd[1024];
-    snprintf(run_cmd, sizeof(run_cmd),
-             "sh -c '(curl -fsSL \"%s\" -o \"%s\" || wget -q -O \"%s\" \"%s\") && auralis-router \"%s\"'",
-             app->download_url, target_path, target_path, app->download_url, target_path);
+    /* Download with an argv array (no shell), https only */
+    const char *curl_argv[] = { "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                                "-o", job->part_path, app->download_url, NULL };
+    const char *wget_argv[] = { "wget", "-q", "-O", job->part_path, app->download_url, NULL };
+    char *curl_path = g_find_program_in_path("curl");
+    char *wget_path = g_find_program_in_path("wget");
+    const char *const *argv = curl_path ? curl_argv : (wget_path ? wget_argv : NULL);
+    g_free(curl_path);
+    g_free(wget_path);
 
-    g_spawn_command_line_async(run_cmd, NULL);
+    if (!argv) {
+        g_warning("auralis-store: neither curl nor wget is installed");
+        set_install_state(btn, "No downloader ✗");
+        install_job_free(job);
+        return;
+    }
+
+    GError *err = NULL;
+    GSubprocess *proc = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, &err);
+    if (!proc) {
+        g_warning("auralis-store: could not start download: %s", err->message);
+        g_clear_error(&err);
+        set_install_state(btn, "Download failed ✗");
+        install_job_free(job);
+        return;
+    }
+    /* proc is released in on_download_finished */
+    g_subprocess_wait_check_async(proc, NULL, on_download_finished, job);
 }
 
 /* ------------------------------------------------------------------------------

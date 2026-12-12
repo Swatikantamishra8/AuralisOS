@@ -31,6 +31,28 @@ log() {
     echo "[AURALIS-HYDRATE] $*"
 }
 
+# Download a URL to a file (https only). Returns non-zero on failure.
+fetch_url() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --proto '=https' --proto-redir '=https' -o "$2" "$1" 2>/dev/null
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$2" "$1" 2>/dev/null
+    else
+        return 1
+    fi
+}
+
+# verify_sha256 FILE SUMFILE: SUMFILE holds "<64 hex>  <name>" (sha256sum format)
+verify_sha256() {
+    expected=$(awk 'NR == 1 { print tolower($1) }' "$2" 2>/dev/null)
+    case "$expected" in
+        *[!0-9a-f]*|"") return 1 ;;
+    esac
+    [ "${#expected}" -eq 64 ] || return 1
+    actual=$(sha256sum "$1" | awk '{ print $1 }')
+    [ "$actual" = "$expected" ]
+}
+
 # Subsystem specifications: name, estimated size, description
 get_subsys_meta() {
     case "$1" in
@@ -183,17 +205,31 @@ cmd_enable() {
         return 0
     fi
 
-    # 1. Fetch or create SquashFS image
+    # 1. Fetch or create SquashFS image.
+    # A download is only kept after its SHA-256 matches "<name>.sqfs.sha256" from the mirror.
     if [ ! -f "$sqfs_file" ]; then
         log "Subsystem image not cached. Downloading from mirror: $MIRROR_BASE/$name.sqfs..."
-        if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$sqfs_file" "$MIRROR_BASE/$name.sqfs" 2>/dev/null; then
-            log "Download completed: $sqfs_file"
-        elif command -v wget >/dev/null 2>&1 && wget -q -O "$sqfs_file" "$MIRROR_BASE/$name.sqfs" 2>/dev/null; then
-            log "Download completed: $sqfs_file"
+        part="$sqfs_file.part"
+        rm -f "$part" "$part.sha256"
+        if fetch_url "$MIRROR_BASE/$name.sqfs" "$part"; then
+            if fetch_url "$MIRROR_BASE/$name.sqfs.sha256" "$part.sha256" && verify_sha256 "$part" "$part.sha256"; then
+                mv "$part" "$sqfs_file"
+                mv "$part.sha256" "$sqfs_file.sha256"
+                log "Download completed and SHA-256 verified: $sqfs_file"
+            else
+                rm -f "$part" "$part.sha256"
+                log "Error: SHA-256 checksum for $name.sqfs is missing or does not match. Refusing to mount it."
+                exit 1
+            fi
         else
+            rm -f "$part"
             log "Remote mirror unreachable. Generating synthetic runtime layer..."
             create_synthetic_subsystem "$name"
         fi
+    elif [ -f "$sqfs_file.sha256" ] && ! verify_sha256 "$sqfs_file" "$sqfs_file.sha256"; then
+        # A cached mirror image changed on disk since it was verified
+        log "Error: cached $name.sqfs no longer matches its SHA-256. Run 'auralis-hydrate purge $name' and try again."
+        exit 1
     fi
 
     # 2. Mount SquashFS image
@@ -267,7 +303,7 @@ cmd_disable() {
 cmd_remove() {
     local name="$1"
     cmd_disable "$name"
-    rm -f "$SUBSYS_DIR/$name.sqfs"
+    rm -f "$SUBSYS_DIR/$name.sqfs" "$SUBSYS_DIR/$name.sqfs.sha256"
     rm -rf "$MOUNT_ROOT/$name"
     log "✓ Removed cached image for '$name' to reclaim disk space."
 }
