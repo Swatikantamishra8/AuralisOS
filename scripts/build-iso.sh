@@ -11,7 +11,6 @@ set -euo pipefail
 BOLD="\033[1m"
 GREEN="\033[32m"
 CYAN="\033[36m"
-YELLOW="\033[33m"
 RED="\033[31m"
 RESET="\033[0m"
 
@@ -165,13 +164,13 @@ export PATH="${WORKSPACE_ROOT}:${PATH}"
 
 # Ensure signing keys are exported if available
 if [ -z "${PACKAGER_PRIVKEY:-}" ]; then
-    PRIVKEY="$(ls /root/.abuild/*.rsa /home/*/.abuild/*.rsa 2>/dev/null | head -n1 || true)"
+    PRIVKEY="$(find /root/.abuild/*.rsa /home/*/.abuild/*.rsa 2>/dev/null | head -n1 || true)"
     if [ -n "$PRIVKEY" ]; then
         export PACKAGER_PRIVKEY="$PRIVKEY"
     elif command -v abuild-keygen >/dev/null 2>&1; then
         mkdir -p /root/.abuild
         abuild-keygen -a -n 2>/dev/null || true
-        PRIVKEY="$(ls /root/.abuild/*.rsa 2>/dev/null | head -n1 || true)"
+        PRIVKEY="$(find /root/.abuild/*.rsa 2>/dev/null | head -n1 || true)"
         if [ -n "$PRIVKEY" ]; then
             export PACKAGER_PRIVKEY="$PRIVKEY"
             cp -f /root/.abuild/*.rsa.pub /etc/apk/keys/ 2>/dev/null || true

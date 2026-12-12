@@ -25,11 +25,9 @@ HOSTNAME_VAL="${3:-auralis}"
 USERNAME_VAL="${4:-auralis}"
 PASSWORD_VAL="${5:-auralis}"
 
-progress() {
-    local pct="$1"
-    local msg="$2"
-    echo "PROGRESS: $pct"
-    echo "STATUS: $msg"
+progress(){
+    pritnf 'PROGRESS: %s\n' "$1"
+    printf 'STATUS: %s\n' "$2"
 }
 
 progress 5 "Initializing installer environment..."
