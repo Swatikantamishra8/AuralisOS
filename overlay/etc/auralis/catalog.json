@@ -47,7 +47,8 @@
       "filename": "7z2408-x64.exe",
       "size_mb": 1.6,
       "description": "High-compression multi-format file archiver (7z, zip, tar, wim).",
-      "download_url": "https://www.7-zip.org/a/7z2408-x64.exe"
+      "download_url": "https://www.7-zip.org/a/7z2408-x64.exe",
+      "sha256": ""
     },
     {
       "id": "notepadpp",
@@ -60,7 +61,8 @@
       "filename": "npp.8.6.9.Installer.x64.exe",
       "size_mb": 4.5,
       "description": "Feature-rich source code and text editor with syntax highlighting and plugin support.",
-      "download_url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.6.9/npp.8.6.9.Installer.x64.exe"
+      "download_url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.6.9/npp.8.6.9.Installer.x64.exe",
+      "sha256": "3fd473e00fa464f18af2dd930cf5bdba0709fdd841631598acccdb04c32a5cd2"
     },
     {
       "id": "vlc",
@@ -73,7 +75,8 @@
       "filename": "vlc-3.0.21-win64.exe",
       "size_mb": 42.0,
       "description": "Universal open-source multimedia player playing nearly all video and audio codecs.",
-      "download_url": "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe"
+      "download_url": "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe",
+      "sha256": "9742689a50e96ddc04d80ceff046b28da2beefd617be18166f8c5e715ec60c59"
     },
     {
       "id": "organicmaps",
@@ -86,7 +89,8 @@
       "filename": "OrganicMaps-2024.10.apk",
       "size_mb": 68.0,
       "description": "Fast, detailed, completely offline privacy-first navigation maps powered by OpenStreetMap.",
-      "download_url": "https://github.com/organicmaps/organicmaps/releases/download/2024.10.15/OrganicMaps-2024.10.15-android.apk"
+      "download_url": "https://github.com/organicmaps/organicmaps/releases/download/2024.10.15/OrganicMaps-2024.10.15-android.apk",
+      "sha256": ""
     },
     {
       "id": "obsidian",
@@ -99,7 +103,8 @@
       "filename": "obsidian_1.7.4_amd64.deb",
       "size_mb": 88.0,
       "description": "Powerful knowledge base that works on top of a local folder of plain text Markdown files.",
-      "download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.7.4/obsidian_1.7.4_amd64.deb"
+      "download_url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.7.4/obsidian_1.7.4_amd64.deb",
+      "sha256": "79efb6b67f453bc1e9f95f6527f66da69ab0fa71ce758e8e1a51fba2bde63209"
     },
     {
       "id": "platypus",
@@ -112,7 +117,8 @@
       "filename": "platypus5.4.1.dmg",
       "size_mb": 6.8,
       "description": "Developer utility that creates native macOS applications from shell, Python, and Perl scripts.",
-      "download_url": "https://sveinbjorn.org/files/software/platypus/platypus5.4.1.dmg"
+      "download_url": "https://sveinbjorn.org/files/software/platypus/platypus5.4.1.dmg",
+      "sha256": ""
     },
     {
       "id": "foobar2000",
@@ -125,7 +131,8 @@
       "filename": "foobar2000_v2.1.5_x64.exe",
       "size_mb": 6.2,
       "description": "Advanced ultra-lightweight freeware audio player for Windows.",
-      "download_url": "https://www.foobar2000.org/files/foobar2000_v2.1.5_x64.exe"
+      "download_url": "https://www.foobar2000.org/files/foobar2000_v2.1.5_x64.exe",
+      "sha256": ""
     },
     {
       "id": "fdroid",
@@ -138,7 +145,8 @@
       "filename": "F-Droid.apk",
       "size_mb": 11.2,
       "description": "Installable catalogue of FOSS (Free and Open Source Software) applications for Android.",
-      "download_url": "https://f-droid.org/F-Droid.apk"
+      "download_url": "https://f-droid.org/F-Droid.apk",
+      "sha256": ""
     }
   ]
 }
