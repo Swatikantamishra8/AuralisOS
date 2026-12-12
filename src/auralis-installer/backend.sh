@@ -27,7 +27,7 @@ PASSWORD_VAL="${5:-auralis}"
 
 progress(){
     pritnf 'PROGRESS: %s\n' "$1"
-    printf 'STATUS: %s\n' "#$2"
+    printf 'STATUS: %s\n' "$2"
 }
 
 progress 5 "Initializing installer environment..."
