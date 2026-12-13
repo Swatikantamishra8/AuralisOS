@@ -223,6 +223,29 @@ Located in `installer/windows/`:
   - Deletes `C:\AuralisOS` and `rootfs.img`, restoring Windows boot defaults with zero residual files.
 
 ---
+## Screenshots
+
+Explore the AuralisOS desktop environment, system dashboard, terminal, and first-boot experience.
+
+### Desktop Environment
+
+<p align="center">   <img src="docs/images/screenshots/home.png" alt="AuralisOS desktop environment" width="100%"> </p>
+
+### System Dashboard
+
+<p align="center">   <img src="docs/images/screenshots/dashboard.png" alt="AuralisOS system monitoring dashboard" width="100%"> </p>
+
+### Terminal
+
+<p align="center">
+&#x20; \<img src="docs/images/screenshots/terminal.png" alt="AuralisOS terminal" width="100%">
+</p>
+
+### Welcome Tour
+
+<p align="center">   <img src="docs/images/screenshots/tour.png" alt="AuralisOS welcome and onboarding tour" width="100%"> </p>
+
+
 
 ## Build Pipeline & Quick Start
 
