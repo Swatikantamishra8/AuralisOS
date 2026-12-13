@@ -6,9 +6,19 @@
  */
 
 #include <gtk/gtk.h>
+#include <glib/gi18n.h>
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Translations: messages live in LOCALEDIR/<lang>/LC_MESSAGES/auralis.mo.
+ * AURALIS_LOCALEDIR overrides the folder, which is handy for testing a build
+ * from the source tree (see po/README.md). */
+#define AURALIS_TEXTDOMAIN "auralis"
+#ifndef LOCALEDIR
+#define LOCALEDIR "/usr/share/locale"
+#endif
 
 typedef struct {
     GtkWidget *stack;
@@ -32,15 +42,16 @@ static void update_navigation_state(WelcomeApp *app) {
     gtk_stack_set_visible_child_name(GTK_STACK(app->stack), step_names[app->current_step]);
     
     char step_text[64];
-    snprintf(step_text, sizeof(step_text), "Step %d of %d", app->current_step + 1, TOTAL_STEPS);
+    /* TRANSLATORS: progress label, for example "Step 2 of 5" */
+    snprintf(step_text, sizeof(step_text), _("Step %d of %d"), app->current_step + 1, TOTAL_STEPS);
     gtk_label_set_text(GTK_LABEL(app->lbl_step), step_text);
 
     gtk_widget_set_sensitive(app->btn_prev, app->current_step > 0);
     
     if (app->current_step == TOTAL_STEPS - 1) {
-        gtk_button_set_label(GTK_BUTTON(app->btn_next), "Finish Tour ✓");
+        gtk_button_set_label(GTK_BUTTON(app->btn_next), _("Finish Tour ✓"));
     } else {
-        gtk_button_set_label(GTK_BUTTON(app->btn_next), "Next Step →");
+        gtk_button_set_label(GTK_BUTTON(app->btn_next), _("Next Step →"));
     }
 }
 
@@ -89,11 +100,11 @@ static GtkWidget *create_welcome_page(void) {
     gtk_widget_add_css_class(icon_lbl, "tour-hero-icon");
     gtk_box_append(GTK_BOX(box), icon_lbl);
 
-    GtkWidget *title = gtk_label_new("Welcome to AuralisOS Apprenticeship");
+    GtkWidget *title = gtk_label_new(_("Welcome to AuralisOS Apprenticeship"));
     gtk_widget_add_css_class(title, "tour-page-title");
     gtk_box_append(GTK_BOX(box), title);
 
-    GtkWidget *subtitle = gtk_label_new("Liquid Glass Edition • Extreme Efficiency");
+    GtkWidget *subtitle = gtk_label_new(_("Liquid Glass Edition • Extreme Efficiency"));
     gtk_widget_add_css_class(subtitle, "tour-page-subtitle");
     gtk_box_append(GTK_BOX(box), subtitle);
 
@@ -101,10 +112,10 @@ static GtkWidget *create_welcome_page(void) {
     gtk_widget_add_css_class(card, "tour-info-card");
 
     GtkWidget *p1 = gtk_label_new(
-        "• Musl Libc & Alpine Linux Core: Built with zero systemd bloat for lightning-fast responsiveness.\n"
+        _("• Musl Libc & Alpine Linux Core: Built with zero systemd bloat for lightning-fast responsiveness.\n"
         "• Liquid Glass Compositor: Wayfire Wayland environment featuring signature Dual-Kawase blur.\n"
         "• ZRAM Compressed Memory: Enforces 150% RAM swap with aggressive compaction (vm.swappiness=180).\n"
-        "• 4-World Subsystem Gateway: Run Windows (.exe), Android (.apk), and Linux (.deb/.rpm) natively."
+        "• 4-World Subsystem Gateway: Run Windows (.exe), Android (.apk), and Linux (.deb/.rpm) natively.")
     );
     gtk_widget_set_halign(p1, GTK_ALIGN_START);
     gtk_widget_add_css_class(p1, "tour-body-text");
@@ -120,11 +131,11 @@ static GtkWidget *create_shortcuts_page(void) {
     gtk_widget_set_margin_end(box, 30);
     gtk_widget_set_margin_top(box, 20);
 
-    GtkWidget *title = gtk_label_new("Mastering the Desktop: Keyboard Cheatsheet");
+    GtkWidget *title = gtk_label_new(_("Mastering the Desktop: Keyboard Cheatsheet"));
     gtk_widget_add_css_class(title, "tour-page-title");
     gtk_box_append(GTK_BOX(box), title);
 
-    GtkWidget *subtitle = gtk_label_new("Everything in AuralisOS is reachable in a single instant keypress");
+    GtkWidget *subtitle = gtk_label_new(_("Everything in AuralisOS is reachable in a single instant keypress"));
     gtk_widget_add_css_class(subtitle, "tour-page-subtitle");
     gtk_box_append(GTK_BOX(box), subtitle);
 
@@ -134,13 +145,13 @@ static GtkWidget *create_shortcuts_page(void) {
     gtk_widget_add_css_class(grid, "tour-info-card");
 
     const char *shortcuts[][2] = {
-        {"Super (Windows Key)", "Toggle Start Menu & Search Launcher"},
-        {"Super + D", "Open Real-Time System Dashboard & Telemetry"},
-        {"Ctrl + Shift + Esc", "Open Auralis Task Manager & Process Monitor"},
-        {"Super + Enter", "Launch Foot Terminal (Ultra-Low 2MB Footprint)"},
-        {"Super + 1 / 2", "Switch Virtual Workspaces Instantly"},
-        {"Super + B", "Toggle Dual-Kawase Liquid Glass Blur Effect"},
-        {"Super + Q / Alt + F4", "Close Active Window"},
+        {"Super (Windows Key)", N_("Toggle Start Menu & Search Launcher")},
+        {"Super + D", N_("Open Real-Time System Dashboard & Telemetry")},
+        {"Ctrl + Shift + Esc", N_("Open Auralis Task Manager & Process Monitor")},
+        {"Super + Enter", N_("Launch Foot Terminal (Ultra-Low 2MB Footprint)")},
+        {"Super + 1 / 2", N_("Switch Virtual Workspaces Instantly")},
+        {"Super + B", N_("Toggle Dual-Kawase Liquid Glass Blur Effect")},
+        {"Super + Q / Alt + F4", N_("Close Active Window")},
         {NULL, NULL}
     };
 
@@ -149,7 +160,7 @@ static GtkWidget *create_shortcuts_page(void) {
         gtk_widget_add_css_class(k_lbl, "key-badge");
         gtk_widget_set_halign(k_lbl, GTK_ALIGN_START);
 
-        GtkWidget *d_lbl = gtk_label_new(shortcuts[i][1]);
+        GtkWidget *d_lbl = gtk_label_new(_(shortcuts[i][1]));
         gtk_widget_add_css_class(d_lbl, "key-desc");
         gtk_widget_set_halign(d_lbl, GTK_ALIGN_START);
 
@@ -167,11 +178,11 @@ static GtkWidget *create_multiworld_page(void) {
     gtk_widget_set_margin_end(box, 30);
     gtk_widget_set_margin_top(box, 20);
 
-    GtkWidget *title = gtk_label_new("Multi-World Architecture: 4 Operating Systems in 1");
+    GtkWidget *title = gtk_label_new(_("Multi-World Architecture: 4 Operating Systems in 1"));
     gtk_widget_add_css_class(title, "tour-page-title");
     gtk_box_append(GTK_BOX(box), title);
 
-    GtkWidget *subtitle = gtk_label_new("Run foreign applications natively without running heavyweight virtual machines");
+    GtkWidget *subtitle = gtk_label_new(_("Run foreign applications natively without running heavyweight virtual machines"));
     gtk_widget_add_css_class(subtitle, "tour-page-subtitle");
     gtk_box_append(GTK_BOX(box), subtitle);
 
@@ -181,10 +192,10 @@ static GtkWidget *create_multiworld_page(void) {
     gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
 
     const char *worlds[][3] = {
-        {"Windows (.exe / .msi)", "Native Wayland Wine 9.x Driver", "Direct DirectX/Vulkan execution with zero X11 overhead."},
-        {"Android (.apk)", "Waydroid LineageOS Subsystem", "Multi-window Android apps rendered straight to Wayland."},
-        {"Linux (.deb / .rpm)", "Distrobox + Podman Containers", "Run software packages from Ubuntu, Debian, Arch & Fedora."},
-        {"macOS (Mach-O)", "Darling Translation Subsystem", "Runs command-line Mach-O binaries and Apple frameworks."}
+        {"Windows (.exe / .msi)", N_("Native Wayland Wine 9.x Driver"), N_("Direct DirectX/Vulkan execution with zero X11 overhead.")},
+        {"Android (.apk)", N_("Waydroid LineageOS Subsystem"), N_("Multi-window Android apps rendered straight to Wayland.")},
+        {"Linux (.deb / .rpm)", N_("Distrobox + Podman Containers"), N_("Run software packages from Ubuntu, Debian, Arch & Fedora.")},
+        {"macOS (Mach-O)", N_("Darling Translation Subsystem"), N_("Runs command-line Mach-O binaries and Apple frameworks.")}
     };
 
     for (int i = 0; i < 4; i++) {
@@ -195,11 +206,11 @@ static GtkWidget *create_multiworld_page(void) {
         gtk_widget_add_css_class(wt, "world-title");
         gtk_widget_set_halign(wt, GTK_ALIGN_START);
 
-        GtkWidget *we = gtk_label_new(worlds[i][1]);
+        GtkWidget *we = gtk_label_new(_(worlds[i][1]));
         gtk_widget_add_css_class(we, "world-engine");
         gtk_widget_set_halign(we, GTK_ALIGN_START);
 
-        GtkWidget *wd = gtk_label_new(worlds[i][2]);
+        GtkWidget *wd = gtk_label_new(_(worlds[i][2]));
         gtk_widget_add_css_class(wd, "world-desc");
         gtk_label_set_wrap(GTK_LABEL(wd), TRUE);
         gtk_widget_set_halign(wd, GTK_ALIGN_START);
@@ -221,11 +232,11 @@ static GtkWidget *create_hydration_page(void) {
     gtk_widget_set_margin_end(box, 30);
     gtk_widget_set_margin_top(box, 20);
 
-    GtkWidget *title = gtk_label_new("Modular Hydration: 0 MB Idle RAM");
+    GtkWidget *title = gtk_label_new(_("Modular Hydration: 0 MB Idle RAM"));
     gtk_widget_add_css_class(title, "tour-page-title");
     gtk_box_append(GTK_BOX(box), title);
 
-    GtkWidget *subtitle = gtk_label_new("Subsystems sleep in compressed layers and hydrate only when needed");
+    GtkWidget *subtitle = gtk_label_new(_("Subsystems sleep in compressed layers and hydrate only when needed"));
     gtk_widget_add_css_class(subtitle, "tour-page-subtitle");
     gtk_box_append(GTK_BOX(box), subtitle);
 
@@ -233,12 +244,12 @@ static GtkWidget *create_hydration_page(void) {
     gtk_widget_add_css_class(card, "tour-info-card");
 
     GtkWidget *p1 = gtk_label_new(
-        "Traditional Linux desktops keep dozens of daemons running, wasting 1-2 GB of RAM.\n\n"
+        _("Traditional Linux desktops keep dozens of daemons running, wasting 1-2 GB of RAM.\n\n"
         "AuralisOS uses Modular Hydration:\n"
         "• Standby Mode: Runtimes reside as compressed SquashFS layers in /var/lib/auralis/subsystems.\n"
         "• Instant Hydration: Launching an app mounts the subsystem in under 0.5s via loopback.\n"
         "• Automatic Reaping: The background reaper unmounts idle layers after applications close.\n\n"
-        "You can manage and download runtime packages anytime inside the Auralis Store."
+        "You can manage and download runtime packages anytime inside the Auralis Store.")
     );
     gtk_widget_set_halign(p1, GTK_ALIGN_START);
     gtk_widget_add_css_class(p1, "tour-body-text");
@@ -254,11 +265,11 @@ static GtkWidget *create_installation_page(void) {
     gtk_widget_set_margin_end(box, 30);
     gtk_widget_set_margin_top(box, 20);
 
-    GtkWidget *title = gtk_label_new("Ready to Install AuralisOS?");
+    GtkWidget *title = gtk_label_new(_("Ready to Install AuralisOS?"));
     gtk_widget_add_css_class(title, "tour-page-title");
     gtk_box_append(GTK_BOX(box), title);
 
-    GtkWidget *subtitle = gtk_label_new("Choose safe Windows NTFS loopback or full bare-metal installation");
+    GtkWidget *subtitle = gtk_label_new(_("Choose safe Windows NTFS loopback or full bare-metal installation"));
     gtk_widget_add_css_class(subtitle, "tour-page-subtitle");
     gtk_box_append(GTK_BOX(box), subtitle);
 
@@ -266,11 +277,11 @@ static GtkWidget *create_installation_page(void) {
     gtk_widget_add_css_class(card, "tour-info-card");
 
     GtkWidget *p1 = gtk_label_new(
-        "1. Windows Loopback Co-Existence (Safe & Recommended):\n"
+        _("1. Windows Loopback Co-Existence (Safe & Recommended):\n"
         "   Installs inside a 24 GB sparse file at C:\\AuralisOS\\rootfs.img without repartitioning.\n"
         "   Your Windows drive remains completely untouched and safe.\n\n"
         "2. Native Bare-Metal Installation:\n"
-        "   Formats the target drive with GPT, EFI System Partition, and ext4 rootfs for maximum speed."
+        "   Formats the target drive with GPT, EFI System Partition, and ext4 rootfs for maximum speed.")
     );
     gtk_widget_set_halign(p1, GTK_ALIGN_START);
     gtk_widget_add_css_class(p1, "tour-body-text");
@@ -280,17 +291,17 @@ static GtkWidget *create_installation_page(void) {
     GtkWidget *btn_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_set_margin_top(btn_row, 10);
 
-    GtkWidget *btn_inst = gtk_button_new_with_label("💿 Launch Installer");
+    GtkWidget *btn_inst = gtk_button_new_with_label(_("💿 Launch Installer"));
     gtk_widget_add_css_class(btn_inst, "btn-tour-launch-inst");
     g_signal_connect(btn_inst, "clicked", G_CALLBACK(on_launch_cmd), "/usr/local/bin/auralis-installer");
     gtk_box_append(GTK_BOX(btn_row), btn_inst);
 
-    GtkWidget *btn_dash = gtk_button_new_with_label("❖ Open Dashboard");
+    GtkWidget *btn_dash = gtk_button_new_with_label(_("❖ Open Dashboard"));
     gtk_widget_add_css_class(btn_dash, "btn-tour-launch");
     g_signal_connect(btn_dash, "clicked", G_CALLBACK(on_launch_cmd), "/usr/local/bin/auralis-dashboard");
     gtk_box_append(GTK_BOX(btn_row), btn_dash);
 
-    GtkWidget *btn_store = gtk_button_new_with_label("📦 Open Store");
+    GtkWidget *btn_store = gtk_button_new_with_label(_("📦 Open Store"));
     gtk_widget_add_css_class(btn_store, "btn-tour-launch");
     g_signal_connect(btn_store, "clicked", G_CALLBACK(on_launch_cmd), "/usr/local/bin/auralis-store");
     gtk_box_append(GTK_BOX(btn_row), btn_store);
@@ -330,7 +341,7 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data) {
     app->current_step = 0;
 
     GtkWidget *window = gtk_application_window_new(gtk_app);
-    gtk_window_set_title(GTK_WINDOW(window), "Auralis Apprenticeship: Interactive Tour");
+    gtk_window_set_title(GTK_WINDOW(window), _("Auralis Apprenticeship: Interactive Tour"));
     gtk_window_set_default_size(GTK_WINDOW(window), 800, 560);
     gtk_widget_add_css_class(window, "tour-window");
 
@@ -358,7 +369,7 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_widget_set_margin_top(nav_bar, 12);
     gtk_widget_set_margin_bottom(nav_bar, 16);
 
-    app->btn_prev = gtk_button_new_with_label("← Previous");
+    app->btn_prev = gtk_button_new_with_label(_("← Previous"));
     gtk_widget_add_css_class(app->btn_prev, "btn-nav-prev");
     g_signal_connect(app->btn_prev, "clicked", G_CALLBACK(on_prev_clicked), app);
     gtk_box_append(GTK_BOX(nav_bar), app->btn_prev);
@@ -367,7 +378,7 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_widget_set_hexpand(nav_spacer, TRUE);
     gtk_box_append(GTK_BOX(nav_bar), nav_spacer);
 
-    app->lbl_step = gtk_label_new("Step 1 of 5");
+    app->lbl_step = gtk_label_new("");
     gtk_widget_add_css_class(app->lbl_step, "tour-step-badge");
     gtk_box_append(GTK_BOX(nav_bar), app->lbl_step);
 
@@ -375,7 +386,7 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_widget_set_hexpand(nav_spacer2, TRUE);
     gtk_box_append(GTK_BOX(nav_bar), nav_spacer2);
 
-    app->btn_next = gtk_button_new_with_label("Next Step →");
+    app->btn_next = gtk_button_new_with_label(_("Next Step →"));
     gtk_widget_add_css_class(app->btn_next, "btn-nav-next");
     g_signal_connect(app->btn_next, "clicked", G_CALLBACK(on_next_clicked), app);
     gtk_box_append(GTK_BOX(nav_bar), app->btn_next);
@@ -388,7 +399,16 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_window_present(GTK_WINDOW(window));
 }
 
+static void init_translations(void) {
+    const char *dir = g_getenv("AURALIS_LOCALEDIR");
+    setlocale(LC_ALL, "");
+    bindtextdomain(AURALIS_TEXTDOMAIN, (dir && *dir) ? dir : LOCALEDIR);
+    bind_textdomain_codeset(AURALIS_TEXTDOMAIN, "UTF-8");
+    textdomain(AURALIS_TEXTDOMAIN);
+}
+
 int main(int argc, char **argv) {
+    init_translations();
     GtkApplication *app = gtk_application_new("org.auralis.welcome", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);

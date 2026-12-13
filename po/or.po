@@ -1,0 +1,163 @@
+# Oriya translations for AuralisOS package.
+# Copyright (C) 2026 THE AuralisOS'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the AuralisOS package.
+# Sampad Panigrahy, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AuralisOS\n"
+"Report-Msgid-Bugs-To: https://github.com/Swatikantamishra8/AuralisOS/issues\n"
+"POT-Creation-Date: 2026-12-13 19:02+0530\n"
+"PO-Revision-Date: 2026-12-13 19:30+0530\n"
+"Last-Translator: Sampad Panigrahy\n"
+"Language-Team: Odia\n"
+"Language: or\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. TRANSLATORS: progress label, for example "Step 2 of 5"
+#, c-format
+msgid "Step %d of %d"
+msgstr "ପଦକ୍ଷେପ %d / %d"
+
+msgid "Finish Tour ✓"
+msgstr "ଭ୍ରମଣ ସମାପ୍ତ କରନ୍ତୁ ✓"
+
+msgid "Next Step →"
+msgstr "ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ →"
+
+msgid "Welcome to AuralisOS Apprenticeship"
+msgstr "AuralisOS ଶିକ୍ଷାନବିଶୀକୁ ସ୍ୱାଗତ"
+
+msgid "Liquid Glass Edition • Extreme Efficiency"
+msgstr "Liquid Glass ସଂସ୍କରଣ • ଅତ୍ୟଧିକ ଦକ୍ଷତା"
+
+msgid ""
+"• Musl Libc & Alpine Linux Core: Built with zero systemd bloat for lightning-fast responsiveness.\n"
+"• Liquid Glass Compositor: Wayfire Wayland environment featuring signature Dual-Kawase blur.\n"
+"• ZRAM Compressed Memory: Enforces 150% RAM swap with aggressive compaction (vm.swappiness=180).\n"
+"• 4-World Subsystem Gateway: Run Windows (.exe), Android (.apk), and Linux (.deb/.rpm) natively."
+msgstr ""
+"• Musl Libc ଓ Alpine Linux କୋର୍: systemd ବିନା ତିଆରି, ତେଣୁ ଅତି ଦ୍ରୁତ ପ୍ରତିକ୍ରିୟା।\n"
+"• Liquid Glass କମ୍ପୋଜିଟର୍: Dual-Kawase ବ୍ଲର୍ ସହିତ Wayfire Wayland ପରିବେଶ।\n"
+"• ZRAM ସଙ୍କୁଚିତ ମେମୋରୀ: RAM ର 150% ସ୍ୱାପ୍ ଓ ତୀବ୍ର କମ୍ପାକ୍ସନ୍ (vm.swappiness=180)।\n"
+"• 4-World ସବସିଷ୍ଟମ୍ ଗେଟୱେ: Windows (.exe), Android (.apk) ଓ Linux (.deb/.rpm) ଆପ୍ ସିଧାସଳଖ ଚଳାନ୍ତୁ।"
+
+msgid "Mastering the Desktop: Keyboard Cheatsheet"
+msgstr "ଡେସ୍କଟପ୍ ଆୟତ୍ତ କରନ୍ତୁ: କିବୋର୍ଡ ସର୍ଟକଟ୍ ତାଲିକା"
+
+msgid "Everything in AuralisOS is reachable in a single instant keypress"
+msgstr "AuralisOS ର ସବୁକିଛି ଗୋଟିଏ କି ଦବାଇ ତୁରନ୍ତ ପାଇପାରିବେ"
+
+msgid "Toggle Start Menu & Search Launcher"
+msgstr "ଷ୍ଟାର୍ଟ ମେନୁ ଓ ସର୍ଚ୍ଚ ଲଞ୍ଚର୍ ଖୋଲନ୍ତୁ ବା ବନ୍ଦ କରନ୍ତୁ"
+
+msgid "Open Real-Time System Dashboard & Telemetry"
+msgstr "ରିଅଲ୍-ଟାଇମ୍ ସିଷ୍ଟମ୍ ଡ୍ୟାସବୋର୍ଡ ଓ ଟେଲିମେଟ୍ରି ଖୋଲନ୍ତୁ"
+
+msgid "Open Auralis Task Manager & Process Monitor"
+msgstr "Auralis ଟାସ୍କ ମ୍ୟାନେଜର୍ ଓ ପ୍ରୋସେସ୍ ମନିଟର୍ ଖୋଲନ୍ତୁ"
+
+msgid "Launch Foot Terminal (Ultra-Low 2MB Footprint)"
+msgstr "Foot ଟର୍ମିନାଲ୍ ଖୋଲନ୍ତୁ (ମାତ୍ର 2MB ମେମୋରୀ)"
+
+msgid "Switch Virtual Workspaces Instantly"
+msgstr "ଭର୍ଚୁଆଲ୍ ୱର୍କସ୍ପେସ୍ ତୁରନ୍ତ ବଦଳାନ୍ତୁ"
+
+msgid "Toggle Dual-Kawase Liquid Glass Blur Effect"
+msgstr "Dual-Kawase Liquid Glass ବ୍ଲର୍ ପ୍ରଭାବ ଚାଲୁ ବା ବନ୍ଦ କରନ୍ତୁ"
+
+msgid "Close Active Window"
+msgstr "ସକ୍ରିୟ ୱିଣ୍ଡୋ ବନ୍ଦ କରନ୍ତୁ"
+
+msgid "Multi-World Architecture: 4 Operating Systems in 1"
+msgstr "ମଲ୍ଟି-ୱାର୍ଲ୍ଡ ଆର୍କିଟେକ୍ଚର୍: ଗୋଟିଏରେ 4ଟି ଅପରେଟିଂ ସିଷ୍ଟମ୍"
+
+msgid "Run foreign applications natively without running heavyweight virtual machines"
+msgstr "ଭାରୀ ଭର୍ଚୁଆଲ୍ ମେସିନ୍ ବିନା ଅନ୍ୟ ସିଷ୍ଟମର ଆପ୍ ସିଧାସଳଖ ଚଳାନ୍ତୁ"
+
+msgid "Native Wayland Wine 9.x Driver"
+msgstr "ନେଟିଭ୍ Wayland Wine 9.x ଡ୍ରାଇଭର୍"
+
+msgid "Direct DirectX/Vulkan execution with zero X11 overhead."
+msgstr "X11 ବିନା ସିଧାସଳଖ DirectX/Vulkan ଚାଳନା।"
+
+msgid "Waydroid LineageOS Subsystem"
+msgstr "Waydroid LineageOS ସବସିଷ୍ଟମ୍"
+
+msgid "Multi-window Android apps rendered straight to Wayland."
+msgstr "ଏକାଧିକ ୱିଣ୍ଡୋରେ Android ଆପ୍, ସିଧା Wayland ରେ ଦେଖାଯାଏ।"
+
+msgid "Distrobox + Podman Containers"
+msgstr "Distrobox + Podman କଣ୍ଟେନର୍"
+
+msgid "Run software packages from Ubuntu, Debian, Arch & Fedora."
+msgstr "Ubuntu, Debian, Arch ଓ Fedora ର ସଫ୍ଟୱେର୍ ପ୍ୟାକେଜ୍ ଚଳାନ୍ତୁ।"
+
+msgid "Darling Translation Subsystem"
+msgstr "Darling ଅନୁବାଦ ସବସିଷ୍ଟମ୍"
+
+msgid "Runs command-line Mach-O binaries and Apple frameworks."
+msgstr "କମାଣ୍ଡ-ଲାଇନ୍ Mach-O ବାଇନାରୀ ଓ Apple ଫ୍ରେମୱାର୍କ ଚଳାଏ।"
+
+msgid "Modular Hydration: 0 MB Idle RAM"
+msgstr "ମଡ୍ୟୁଲାର୍ ହାଇଡ୍ରେସନ୍: ନିଷ୍କ୍ରିୟ ଅବସ୍ଥାରେ 0 MB RAM"
+
+msgid "Subsystems sleep in compressed layers and hydrate only when needed"
+msgstr "ସବସିଷ୍ଟମ୍ ସଙ୍କୁଚିତ ସ୍ତରରେ ଶୋଇ ରହନ୍ତି ଏବଂ ଦରକାର ହେଲେ ହିଁ ଚାଲୁ ହୁଅନ୍ତି"
+
+msgid ""
+"Traditional Linux desktops keep dozens of daemons running, wasting 1-2 GB of RAM.\n"
+"\n"
+"AuralisOS uses Modular Hydration:\n"
+"• Standby Mode: Runtimes reside as compressed SquashFS layers in /var/lib/auralis/subsystems.\n"
+"• Instant Hydration: Launching an app mounts the subsystem in under 0.5s via loopback.\n"
+"• Automatic Reaping: The background reaper unmounts idle layers after applications close.\n"
+"\n"
+"You can manage and download runtime packages anytime inside the Auralis Store."
+msgstr ""
+"ସାଧାରଣ Linux ଡେସ୍କଟପ୍ ଅନେକ ଡେମନ୍ ଚଳାଇ ରଖେ, ଯାହା 1-2 GB RAM ନଷ୍ଟ କରେ।\n"
+"\n"
+"AuralisOS ମଡ୍ୟୁଲାର୍ ହାଇଡ୍ରେସନ୍ ବ୍ୟବହାର କରେ:\n"
+"• ଷ୍ଟାଣ୍ଡବାଏ ମୋଡ୍: ରନଟାଇମ୍ /var/lib/auralis/subsystems ରେ ସଙ୍କୁଚିତ SquashFS ସ୍ତର ଭାବେ ରହେ।\n"
+"• ତୁରନ୍ତ ହାଇଡ୍ରେସନ୍: ଆପ୍ ଖୋଲିଲେ ଲୁପବ୍ୟାକ୍ ଦ୍ୱାରା 0.5 ସେକେଣ୍ଡରୁ କମ୍ ସମୟରେ ସବସିଷ୍ଟମ୍ ମାଉଣ୍ଟ ହୁଏ।\n"
+"• ସ୍ୱୟଂଚାଳିତ ରିପିଂ: ଆପ୍ ବନ୍ଦ ହେବା ପରେ ବ୍ୟାକଗ୍ରାଉଣ୍ଡ ରିପର୍ ନିଷ୍କ୍ରିୟ ସ୍ତରକୁ ଅନମାଉଣ୍ଟ କରେ।\n"
+"\n"
+"ଆପଣ Auralis Store ରେ ଯେକୌଣସି ସମୟରେ ରନଟାଇମ୍ ପ୍ୟାକେଜ୍ ପରିଚାଳନା ଓ ଡାଉନଲୋଡ୍ କରିପାରିବେ।"
+
+msgid "Ready to Install AuralisOS?"
+msgstr "AuralisOS ଇନଷ୍ଟଲ୍ କରିବାକୁ ପ୍ରସ୍ତୁତ କି?"
+
+msgid "Choose safe Windows NTFS loopback or full bare-metal installation"
+msgstr "ସୁରକ୍ଷିତ Windows NTFS ଲୁପବ୍ୟାକ୍ ବା ସମ୍ପୂର୍ଣ୍ଣ ବେୟାର-ମେଟାଲ୍ ଇନଷ୍ଟଲେସନ୍ ବାଛନ୍ତୁ"
+
+msgid ""
+"1. Windows Loopback Co-Existence (Safe & Recommended):\n"
+"   Installs inside a 24 GB sparse file at C:\\AuralisOS\\rootfs.img without repartitioning.\n"
+"   Your Windows drive remains completely untouched and safe.\n"
+"\n"
+"2. Native Bare-Metal Installation:\n"
+"   Formats the target drive with GPT, EFI System Partition, and ext4 rootfs for maximum speed."
+msgstr ""
+"1. Windows ଲୁପବ୍ୟାକ୍ ସହାବସ୍ଥାନ (ସୁରକ୍ଷିତ ଓ ସୁପାରିଶ କରାଯାଇଛି):\n"
+"   ପାର୍ଟିସନ୍ ନ ବଦଳାଇ C:\\AuralisOS\\rootfs.img ରେ ଏକ 24 GB ସ୍ପାର୍ସ ଫାଇଲ୍ ଭିତରେ ଇନଷ୍ଟଲ୍ ହୁଏ।\n"
+"   ଆପଣଙ୍କ Windows ଡ୍ରାଇଭ୍ ସମ୍ପୂର୍ଣ୍ଣ ଅଛୁଆଁ ଓ ସୁରକ୍ଷିତ ରହେ।\n"
+"\n"
+"2. ନେଟିଭ୍ ବେୟାର-ମେଟାଲ୍ ଇନଷ୍ଟଲେସନ୍:\n"
+"   ସର୍ବାଧିକ ଗତି ପାଇଁ ଲକ୍ଷ୍ୟ ଡ୍ରାଇଭ୍‌କୁ GPT, EFI ସିଷ୍ଟମ୍ ପାର୍ଟିସନ୍ ଓ ext4 rootfs ସହ ଫର୍ମାଟ୍ କରେ।"
+
+msgid "💿 Launch Installer"
+msgstr "💿 ଇନଷ୍ଟଲର୍ ଖୋଲନ୍ତୁ"
+
+msgid "❖ Open Dashboard"
+msgstr "❖ ଡ୍ୟାସବୋର୍ଡ ଖୋଲନ୍ତୁ"
+
+msgid "📦 Open Store"
+msgstr "📦 ଷ୍ଟୋର୍ ଖୋଲନ୍ତୁ"
+
+msgid "Auralis Apprenticeship: Interactive Tour"
+msgstr "Auralis ଶିକ୍ଷାନବିଶୀ: ଇଣ୍ଟରାକ୍ଟିଭ୍ ଭ୍ରମଣ"
+
+msgid "← Previous"
+msgstr "← ପୂର୍ବବର୍ତ୍ତୀ"

@@ -5,6 +5,7 @@
 CC ?= gcc
 CFLAGS ?= -O2 -Wall -Wextra -D_GNU_SOURCE
 PREFIX ?= /usr/local
+LOCALEDIR ?= /usr/share/locale
 
 PKGS := gtk4
 PKG_CFLAGS := $(shell pkg-config --cflags $(PKGS) 2>/dev/null)
@@ -18,7 +19,7 @@ SRC := main.c
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CC) $(CFLAGS) $(PKG_CFLAGS) -o $@ $(SRC) $(PKG_LIBS)
+	$(CC) $(CFLAGS) -DLOCALEDIR='"$(LOCALEDIR)"' $(PKG_CFLAGS) -o $@ $(SRC) $(PKG_LIBS)
 
 install: $(TARGET)
 	install -d $(DESTDIR)$(PREFIX)/bin

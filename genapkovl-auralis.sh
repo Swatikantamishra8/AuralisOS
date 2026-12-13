@@ -638,6 +638,14 @@ if command -v gcc >/dev/null 2>&1 && pkg-config --exists gtk4 2>/dev/null; then
     make -C "$WORKSPACE_ROOT/src/auralis-welcome" DESTDIR="$TMP" install || true
 fi
 
+# Compiled translations (po/*.po -> /usr/share/locale/<lang>/LC_MESSAGES/auralis.mo)
+if command -v msgfmt >/dev/null 2>&1 && [ -f "$WORKSPACE_ROOT/po/Makefile" ]; then
+    echo "[*] Installing translations..."
+    make -C "$WORKSPACE_ROOT/po" DESTDIR="$TMP" install || true
+else
+    echo "[!] msgfmt not found: translations are not installed"
+fi
+
 # Fallback copy if binaries exist in workspace
 if [ -f "$WORKSPACE_ROOT/src/auralis-shell/auralis-shell" ]; then
     cp "$WORKSPACE_ROOT/src/auralis-shell/auralis-shell" "$TMP/usr/local/bin/auralis-shell"

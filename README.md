@@ -310,6 +310,11 @@ Windows Co-Existence: Run Auralis-Installer.exe as Administrator on Windows.
 
 ---
 
+
+## Translations
+
+The desktop apps use gettext. To add or improve a language, see [po/README.md](po/README.md). In short: `make -C po pot`, `make -C po new LANG_CODE=<code>`, fill in the `.po` file, and test with `make -C po mo` and `LANGUAGE=<code> AURALIS_LOCALEDIR=$PWD/po/build ./src/auralis-welcome/auralis-welcome`.
+
 ## Contributing
 
 Contributions of all sizes are welcome: code, documentation, testing, icons and ideas.

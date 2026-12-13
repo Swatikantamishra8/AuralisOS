@@ -196,6 +196,7 @@ clean:
 	make -C src/auralis-installer clean 2>/dev/null || true
 	make -C src/auralis-dashboard clean 2>/dev/null || true
 	make -C src/auralis-welcome clean 2>/dev/null || true
+	make -C po clean 2>/dev/null || true
 	make -C src/auralis-router clean 2>/dev/null || true
 	make -C installer/windows clean 2>/dev/null || true
 	@echo "[+] Clean completed."

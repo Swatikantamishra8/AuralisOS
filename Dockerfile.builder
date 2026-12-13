@@ -41,7 +41,8 @@ RUN apk update && apk add --no-cache \
     curl \
     shadow \
     sudo \
-    ca-certificates
+    ca-certificates \
+    gettext
 
 # 2. Desktop & Toolchain Prerequisites
 #    Libraries for compiling auralis-shell (GTK4), auralis-taskmgr, auralis-store, and auralis-router (Go)
