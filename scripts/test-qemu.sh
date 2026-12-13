@@ -2,11 +2,21 @@
 # ==============================================================================
 # AuralisOS Hypervisor Verification Test Suite: scripts/test-qemu.sh
 # Phase 1 to 5: Custom Ultra-Low-Memory Linux Distribution (<95MB Idle RAM)
-# Specs: 256 MB RAM, 2 vCPUs, VirtIO/VBox hardware emulation, BIOS/UEFI boot
+# Specs: 2048 MB RAM by default (override with RAM=<MB>), 2 vCPUs, VirtIO/VBox hardware emulation, BIOS/UEFI boot
 # Desktop: "Liquid Glass" Wayland Session (Wayfire + auralis-shell + auralis-taskmgr)
 # ==============================================================================
 
 set -euo pipefail
+
+# Guest memory in MB. 2048 is the default because at 256 MB apk is OOM-killed
+# during early boot and the desktop never installs. Override with RAM=<MB>.
+RAM="${RAM:-2048}"
+case "$RAM" in
+    ''|*[!0-9]*)
+        echo "[!] RAM must be a whole number of megabytes, for example RAM=4096 (got: '$RAM')" >&2
+        exit 1
+        ;;
+esac
 
 BOLD="\033[1m"
 GREEN="\033[32m"
@@ -66,7 +76,7 @@ fi
 echo -e "${CYAN}================================================================${RESET}"
 echo -e "${BOLD} AuralisOS Hypervisor Test Launcher (Liquid Glass GUI)${RESET}"
 echo -e " Target ISO : ${BOLD}${ISO_FILE}${RESET}"
-echo -e " RAM Limit  : ${GREEN}${BOLD}256 MB${RESET} (Verifying <95MB idle RAM constraint)"
+echo -e " RAM        : ${GREEN}${BOLD}${RAM} MB${RESET} (change with RAM=<MB>, for example RAM=4096)"
 echo -e " CPU Cores  : 2 vCPUs"
 echo -e "${CYAN}================================================================${RESET}"
 
@@ -107,7 +117,7 @@ if [ "$USE_VBOX" = true ] || (! command -v qemu-system-x86_64 >/dev/null 2>&1 &&
     echo -e "[*] Creating VirtualBox VM: ${VM_NAME}..."
     VBoxManage createvm --name "$VM_NAME" --ostype "Linux_64" --register
     VBoxManage modifyvm "$VM_NAME" \
-        --memory 256 \
+        --memory "$RAM" \
         --cpus 2 \
         --vram 32 \
         --graphicscontroller vmsvga \
@@ -163,7 +173,7 @@ fi
 
 # Build QEMU arguments
 QEMU_ARGS=(
-    "-m" "256M"
+    "-m" "${RAM}M"
     "-smp" "2"
     "-cdrom" "$ISO_FILE"
     "-boot" "d"

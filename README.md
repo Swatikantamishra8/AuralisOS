@@ -254,7 +254,7 @@ Build the Debian 13 live ISO → `dist/auralis-os-debian-x86_64.iso`
 bash scripts/test-qemu.sh dist/auralis-os-debian-x86_64.iso
 ```
 
-Boot it in QEMU from the CD-ROM only (256 MB RAM, no virtual disk).
+Boot it in QEMU from the CD-ROM only (2048 MB RAM by default, no virtual disk). Use `make test-vm RAM=4096` to change the memory.
 
 > **Safety:** always test in a virtual machine. Do not run the installer or `Auralis-Installer.exe` on your real machine while developing.
 
@@ -290,7 +290,7 @@ Build the Slim VM ISO (<95MB RAM Idle with GUI, Store & 4-World Router).
 make test-vm
 ```
 
-Boot inside QEMU with 256MB RAM constraint.
+Boot inside QEMU with 2048 MB RAM (change it with `RAM=<MB>`, for example `make test-vm RAM=4096`).
 
 **Step 5**
 

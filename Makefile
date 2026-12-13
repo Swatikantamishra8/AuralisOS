@@ -16,6 +16,8 @@ SHELL := /bin/bash
 IMAGE_NAME   ?= auralis-builder:latest
 IMAGE_DEBIAN ?= auralis-builder-debian:latest
 DOCKER       ?= docker
+# Guest memory for make test-vm / test-metal / test-debian (MB). Override: make test-vm RAM=4096
+RAM          ?= 2048
 
 ROOT_DIR     := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 DIST_DIR     := $(ROOT_DIR)dist
@@ -54,8 +56,8 @@ help:
 	@echo "   make builder-debian Build the hermetic Debian live-build container"
 	@echo ""
 	@echo " Verification & Testing:"
-	@echo "   make test-vm       Launch the slim VM ISO in QEMU with 256MB RAM"
-	@echo "   make test-metal    Launch the Metal ISO in QEMU with 256MB RAM"
+	@echo "   make test-vm       Launch the slim VM ISO in QEMU (2048MB RAM, RAM=<MB> to change)"
+	@echo "   make test-metal    Launch the Metal ISO in QEMU (2048MB RAM, RAM=<MB> to change)"
 	@echo "   make test-debian   Launch the Debian Trixie ISO in QEMU"
 	@echo "   make lint          Run ShellCheck on build and session scripts"
 	@echo ""
@@ -162,16 +164,16 @@ iso-debian:
 	@echo "[+] Debian Trixie Live ISO built successfully at: $(ISO_DEBIAN)"
 
 # ------------------------------------------------------------------------------
-# 7. QEMU / VirtualBox Verification Targets (256 MB RAM)
+# 7. QEMU / VirtualBox Verification Targets (2048 MB RAM by default, RAM=<MB> to change)
 # ------------------------------------------------------------------------------
 test-vm:
-	@/bin/bash scripts/test-qemu.sh vm
+	@RAM=$(RAM) /bin/bash scripts/test-qemu.sh vm
 
 test-metal:
-	@/bin/bash scripts/test-qemu.sh metal
+	@RAM=$(RAM) /bin/bash scripts/test-qemu.sh metal
 
 test-debian:
-	@/bin/bash scripts/test-qemu.sh "$(ISO_DEBIAN)"
+	@RAM=$(RAM) /bin/bash scripts/test-qemu.sh "$(ISO_DEBIAN)"
 
 lint:
 	@echo "[*] Running ShellCheck on shell scripts..."

@@ -72,7 +72,7 @@ flowchart TD
 * **Dynamic Hotplug**: `eudev` and `kmod` assigned to the OpenRC `sysinit` runlevel for early PCI/USB modalias hardware driver matching (`virtio`, `i915`, `amdgpu`, `nvme`, `iwlwifi`, `vboxguest`).
 * **Profile & Overlay Generation**: Authored `mkimg.auralis.sh` and `genapkovl-auralis.sh`.
 * **Root Build System**: Root `Makefile` with targets for `builder`, `iso-vm`, `iso-metal`, `desktop-bins`, and `router-bin`.
-* **Testing Harness**: `scripts/test-qemu.sh` for booting with strict 256 MB RAM limits under QEMU or VirtualBox.
+* **Testing Harness**: `scripts/test-qemu.sh` for booting under QEMU or VirtualBox with 2048 MB RAM by default (`RAM=<MB>` to change it).
 
 ### 2. Phase 2: "Liquid Glass" Wayland Desktop (<95 MB RAM Idle)
 * **Compositor**: Wayfire 0.11+ configured in `overlay/etc/wayfire/wayfire.ini` with Dual-Kawase blur, 12px rounded corners, smooth workspace transitions, and hotkey binding `<Ctrl><Shift><Esc>` for the Task Manager.
