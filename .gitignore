@@ -14,6 +14,9 @@ src/auralis-shell/auralis-shell
 src/auralis-taskmgr/auralis-taskmgr
 src/auralis-store/auralis-store
 src/auralis-router/auralis-router
+src/auralis-dashboard/auralis-dashboard
+src/auralis-installer/auralis-installer
+src/auralis-welcome/auralis-welcome
 installer/windows/Auralis-Installer.exe
 *.o
 *.a
