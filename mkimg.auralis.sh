@@ -36,9 +36,10 @@ profile_auralis() {
     # - linux-lts provides long-term stability and broad hardware driver support
     # - serial + VGA console for headless/QEMU/VirtualBox and physical display
     # - binder.devices: provisions Android IPC endpoints for Waydroid / container runtimes
-    # - quiet: prevents verbose kernel console printing to accelerate boot time and conserve RAM
+    # - modules= and quiet are added by Alpine mkimage itself, so they are not repeated here.
+    #   ntfs3 is still loaded at boot via /etc/modules and the ntfsloop initramfs feature.
     kernel_flavors="lts"
-    kernel_cmdline="modules=loop,squashfs,sd-mod,usb-storage,ntfs3 console=tty0 console=ttyS0,115200 binder.devices=binder,hwbinder,vndbinder quiet"
+    kernel_cmdline="console=tty0 console=ttyS0,115200 binder.devices=binder,hwbinder,vndbinder"
     syslinux_serial="0 115200"
     syslinux_prompt=0
     syslinux_timeout=20
