@@ -66,7 +66,7 @@ flowchart TD
 ### Detailed Deliverables Breakdown
 
 ### 1. Phase 1: Core OS Pipeline & Low-Memory Foundation
-* **Minimal Base**: Alpine Linux v3.23 (x86_64, `musl` libc, `busybox`, `OpenRC`).
+* **Minimal Base**: Alpine Linux (x86_64, `musl` libc, `busybox`, `OpenRC`), legacy build. Packages come from the stable branch of the builder container (`ALPINE_BRANCH`, read from `/etc/alpine-release` in `alpine:latest`, v3.24 in December 2026) plus the `edge` main, community and testing repositories. Because `apk` picks the newest version, many packages come from `edge`, so the live ISO reports a newer version (`/etc/alpine-release` showed 3.25.0 on 13 Dec 2026). See section 4 of `scripts/build-iso.sh`.
 * **Kernel & Storage**: `linux-lts` with kernel parameters for Android IPC endpoints (`binder.devices="binder,hwbinder,vndbinder"`).
 * **Memory Optimization**: `zram-init` configured in `/etc/conf.d/zram-init` allocating 150% of physical RAM as compressed swap utilizing the `zstd` algorithm and aggressive swapping (`vm.swappiness=180`, `vm.watermark_boost_factor=0`).
 * **Dynamic Hotplug**: `eudev` and `kmod` assigned to the OpenRC `sysinit` runlevel for early PCI/USB modalias hardware driver matching (`virtio`, `i915`, `amdgpu`, `nvme`, `iwlwifi`, `vboxguest`).
