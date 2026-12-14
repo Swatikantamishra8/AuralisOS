@@ -20,7 +20,7 @@
 [![KWoC 2026](https://img.shields.io/badge/KWoC-2026-1d76db.svg)](#kwoc-2026)
 [![Discord](https://img.shields.io/badge/Discord-Join%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/FN86undGS3)
 
-**[Architecture](#architectural-highlights)** · **[Phase 5](#phase-5-bare-metal-hardware-auto-tuner--windows-co-existence)** · **[Quick Start](#build-pipeline--quick-start)** · **[Contributing](#contributing)** · **[KWoC 2026](#kwoc-2026)** · **[Discord](https://discord.gg/FN86undGS3)**
+**[Architecture](#architectural-highlights)** · **[Phase 5](#phase-5-bare-metal-hardware-auto-tuner--windows-co-existence)** ·**[Screenshots](#screenshots)** · **[Quick Start](#build-pipeline--quick-start)** · **[Contributing](#contributing)** · **[KWoC 2026](#kwoc-2026)** · **[Discord](https://discord.gg/FN86undGS3)**
 
 </div>
 
