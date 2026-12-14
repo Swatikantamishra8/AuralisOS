@@ -22,6 +22,7 @@ profile_auralis() {
         fi
     done
 
+    # Copied from Alpine's mkimg.base.sh; the only change is adding openssl to the packages
     build_kernel() {
         local _flavor="$2" _modloopsign= _add
         shift 3
@@ -84,8 +85,8 @@ profile_auralis() {
     # - alpine-base, alpine-conf: Musl libc, BusyBox userland, OpenRC init
     # - eudev, kmod: Hotplug device manager & kernel module loader for PCI/USB modalias matching
     # - zram-init: Automatic compressed RAM swap creation using zstd algorithm
-    # - util-linux, shadow, doas: Minimal system administration utilities
-    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas openssl"
+    # - util-linux, shadow, doas, sudo: Minimal system administration utilities
+    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas sudo openssl"
 
     # 2. Kernel packages
     apks="$apks linux-lts"
@@ -101,8 +102,9 @@ profile_auralis() {
     # - font-noto, font-dejavu: Crisp vector typography with minimal disk footprint
     # - adwaita-icon-theme: Essential system icons for desktop entries & tray
     # - foot: Ultra-lightweight Wayland terminal (2-3MB RAM footprint)
+    # - swaybg: Ultra-low-memory native Wayland wallpaper daemon
     # - libinput, eudev: Input event handling
-    apks="$apks wayfire wayfire-plugins-extra seatd libseat gtk4.0 gtk4-layer-shell mesa-dri-gallium mesa-va-gallium font-noto font-dejavu adwaita-icon-theme foot libinput"
+    apks="$apks wayfire wayfire-plugins-extra seatd libseat gtk4.0 gtk4-layer-shell mesa-dri-gallium mesa-va-gallium font-noto font-dejavu adwaita-icon-theme foot swaybg libinput"
 
     # 5. Phase 3 & 4: Universal 4-World Binary Router & Subsystem Tooling
     # - shared-mime-info, file: MIME type database and file format sniffing
