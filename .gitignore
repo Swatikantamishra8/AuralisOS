@@ -34,3 +34,7 @@ tmp/
 Thumbs.db
 .vscode/
 .idea/
+
+# Compiled translations (built from po/*.po)
+po/build/
+*.mo
