@@ -238,7 +238,7 @@ Explore the AuralisOS desktop environment, system dashboard, terminal, and first
 ### Terminal
 
 <p align="center">
-&#x20; \<img src="docs/images/screenshots/terminal.png" alt="AuralisOS terminal" width="100%">
+<img src="docs/images/screenshots/terminal.png" alt="AuralisOS terminal" width="100%">
 </p>
 
 ### Welcome Tour
