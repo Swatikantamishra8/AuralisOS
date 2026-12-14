@@ -72,6 +72,14 @@ for app in "${APPS[@]}"; do
     fi
 done
 
+# Compiled translations (po/*.po -> /usr/share/locale/<lang>/LC_MESSAGES/auralis.mo)
+if command -v msgfmt >/dev/null 2>&1 && [ -f "${WORKSPACE_ROOT}/po/Makefile" ]; then
+    echo -e "  -> Installing translations..."
+    make -C "${WORKSPACE_ROOT}/po" DESTDIR="${DEBIAN_BUILD_DIR}/config/includes.chroot" install
+else
+    echo -e "${YELLOW}[!] msgfmt not found: translations are not installed${RESET}"
+fi
+
 # Compile Go router
 if [ -d "${WORKSPACE_ROOT}/src/auralis-router" ]; then
     echo -e "  -> Building auralis-router (static)..."

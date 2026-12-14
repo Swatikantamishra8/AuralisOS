@@ -276,7 +276,7 @@ func detectWorld(filePath string) (TargetWorld, string) {
 		// Verify PE signature at offset indicated by e_lfanew (offset 0x3C)
 		if len(header) >= 0x40 {
 			peOffset := binary.LittleEndian.Uint32(header[0x3C:0x40])
-			if int(peOffset+4) <= len(header) {
+			if uint64(peOffset)+4 <= uint64(len(header)) {
 				if header[peOffset] == 'P' && header[peOffset+1] == 'E' && header[peOffset+2] == 0 && header[peOffset+3] == 0 {
 					return WorldWindows, "Windows Portable Executable (PE/COFF) Magic"
 				}
