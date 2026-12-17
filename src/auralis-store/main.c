@@ -335,6 +335,58 @@ out:
     install_job_free(job);
 }
 
+/* Starts the download for a prepared job. Frees the job itself on failure. */
+static void start_download(InstallJob *job) {
+    CatalogApp *app = job->app;
+    gtk_button_set_label(job->btn, "Installing...");
+
+    /* Download with an argv array (no shell), https only */
+    const char *curl_argv[] = { "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                                "-o", job->part_path, app->download_url, NULL };
+    const char *wget_argv[] = { "wget", "-q", "-O", job->part_path, app->download_url, NULL };
+    char *curl_path = g_find_program_in_path("curl");
+    char *wget_path = g_find_program_in_path("wget");
+    const char *const *argv = curl_path ? curl_argv : (wget_path ? wget_argv : NULL);
+    g_free(curl_path);
+    g_free(wget_path);
+
+    if (!argv) {
+        g_warning("auralis-store: neither curl nor wget is installed");
+        set_install_state(job->btn, "No downloader ✗");
+        install_job_free(job);
+        return;
+    }
+
+    GError *err = NULL;
+    GSubprocess *proc = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, &err);
+    if (!proc) {
+        g_warning("auralis-store: could not start download: %s", err->message);
+        g_clear_error(&err);
+        set_install_state(job->btn, "Download failed ✗");
+        install_job_free(job);
+        return;
+    }
+    /* proc is released in on_download_finished */
+    g_subprocess_wait_check_async(proc, NULL, on_download_finished, job);
+}
+
+/* Called when "auralis-hydrate enable <engine>" ends. Runs on the UI thread
+ * but only after the helper has finished, so the window never blocks. */
+static void on_engine_ready(GObject *source, GAsyncResult *res, gpointer data) {
+    InstallJob *job = data;
+    GError *err = NULL;
+
+    if (!g_subprocess_wait_check_finish(G_SUBPROCESS(source), res, &err)) {
+        g_warning("auralis-store: could not enable engine '%s': %s", job->app->engine, err->message);
+        g_clear_error(&err);
+        set_install_state(job->btn, "Engine setup failed ✗");
+        install_job_free(job);
+    } else {
+        start_download(job);
+    }
+    g_object_unref(source);
+}
+
 static void on_app_install_clicked(GtkButton *btn, gpointer user_data) {
     CatalogApp *app = (CatalogApp *)user_data;
     if (!app) return;
@@ -359,14 +411,6 @@ static void on_app_install_clicked(GtkButton *btn, gpointer user_data) {
     }
 
     gtk_widget_set_sensitive(GTK_WIDGET(btn), FALSE);
-    gtk_button_set_label(btn, "Installing...");
-
-    /* Ensure required subsystem engine is mounted */
-    if (!check_subsystem_mounted(app->engine)) {
-        char hyd_cmd[256];
-        snprintf(hyd_cmd, sizeof(hyd_cmd), "auralis-hydrate enable %s", app->engine);
-        g_spawn_command_line_sync(hyd_cmd, NULL, NULL, NULL, NULL);
-    }
 
     char *dl_dir = g_build_filename(g_get_home_dir(), "Downloads", NULL);
     g_mkdir_with_parents(dl_dir, 0755);
@@ -379,34 +423,25 @@ static void on_app_install_clicked(GtkButton *btn, gpointer user_data) {
     g_free(dl_dir);
     g_unlink(job->part_path);
 
-    /* Download with an argv array (no shell), https only */
-    const char *curl_argv[] = { "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
-                                "-o", job->part_path, app->download_url, NULL };
-    const char *wget_argv[] = { "wget", "-q", "-O", job->part_path, app->download_url, NULL };
-    char *curl_path = g_find_program_in_path("curl");
-    char *wget_path = g_find_program_in_path("wget");
-    const char *const *argv = curl_path ? curl_argv : (wget_path ? wget_argv : NULL);
-    g_free(curl_path);
-    g_free(wget_path);
-
-    if (!argv) {
-        g_warning("auralis-store: neither curl nor wget is installed");
-        set_install_state(btn, "No downloader ✗");
-        install_job_free(job);
+    if (check_subsystem_mounted(app->engine)) {
+        start_download(job);
         return;
     }
 
+    /* The engine image can be hundreds of MB: enable it without blocking the UI */
+    gtk_button_set_label(btn, "Preparing engine...");
+    const char *hyd_argv[] = { "auralis-hydrate", "enable", app->engine, NULL };
     GError *err = NULL;
-    GSubprocess *proc = g_subprocess_newv(argv, G_SUBPROCESS_FLAGS_NONE, &err);
-    if (!proc) {
-        g_warning("auralis-store: could not start download: %s", err->message);
+    GSubprocess *hyd = g_subprocess_newv(hyd_argv, G_SUBPROCESS_FLAGS_NONE, &err);
+    if (!hyd) {
+        g_warning("auralis-store: could not start auralis-hydrate: %s", err->message);
         g_clear_error(&err);
-        set_install_state(btn, "Download failed ✗");
+        set_install_state(btn, "Engine setup failed ✗");
         install_job_free(job);
         return;
     }
-    /* proc is released in on_download_finished */
-    g_subprocess_wait_check_async(proc, NULL, on_download_finished, job);
+    /* hyd is released in on_engine_ready */
+    g_subprocess_wait_check_async(hyd, NULL, on_engine_ready, job);
 }
 
 /* ------------------------------------------------------------------------------
@@ -599,20 +634,53 @@ static GtkWidget *create_curated_apps_tab(void) {
 /* ------------------------------------------------------------------------------
  * CLI Modal Prompt: --prompt <subsystem> <filepath>
  * ------------------------------------------------------------------------------ */
+static void on_prompt_engine_ready(GObject *source, GAsyncResult *res, gpointer data) {
+    GtkButton *btn = GTK_BUTTON(data);
+    GtkWidget *buttons = gtk_widget_get_parent(GTK_WIDGET(btn));
+    GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(btn));
+    GError *err = NULL;
+
+    if (!g_subprocess_wait_check_finish(G_SUBPROCESS(source), res, &err)) {
+        g_warning("auralis-store: could not enable engine '%s': %s", cli_prompt_subsystem, err->message);
+        g_clear_error(&err);
+        gtk_button_set_label(btn, "Retry");
+        if (buttons) gtk_widget_set_sensitive(buttons, TRUE);
+    } else {
+        /* Launch the original target file with auralis-router (argv, no shell) */
+        char *router_argv[] = { "auralis-router", cli_prompt_filepath, NULL };
+        if (!g_spawn_async(NULL, router_argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &err)) {
+            g_warning("auralis-store: could not start auralis-router: %s", err->message);
+            g_clear_error(&err);
+        }
+        if (GTK_IS_WINDOW(root)) gtk_window_destroy(GTK_WINDOW(root));
+    }
+
+    g_object_unref(source);
+    g_object_unref(btn);
+    g_application_release(g_application_get_default());
+}
+
 static void on_prompt_activate_clicked(GtkButton *btn, gpointer user_data) {
-    (void)btn;
-    GtkWidget *dialog = GTK_WIDGET(user_data);
+    (void)user_data;
 
-    char cmd[512];
-    snprintf(cmd, sizeof(cmd), "auralis-hydrate enable %s", cli_prompt_subsystem);
-    g_spawn_command_line_sync(cmd, NULL, NULL, NULL, NULL);
+    /* Lock the buttons and show progress while the engine is prepared */
+    GtkWidget *buttons = gtk_widget_get_parent(GTK_WIDGET(btn));
+    if (buttons) gtk_widget_set_sensitive(buttons, FALSE);
+    gtk_button_set_label(btn, "Preparing engine...");
 
-    /* Launch original target file with auralis-router */
-    char run_cmd[512];
-    snprintf(run_cmd, sizeof(run_cmd), "auralis-router \"%s\"", cli_prompt_filepath);
-    g_spawn_command_line_async(run_cmd, NULL);
-
-    gtk_window_destroy(GTK_WINDOW(dialog));
+    const char *hyd_argv[] = { "auralis-hydrate", "enable", cli_prompt_subsystem, NULL };
+    GError *err = NULL;
+    GSubprocess *hyd = g_subprocess_newv(hyd_argv, G_SUBPROCESS_FLAGS_NONE, &err);
+    if (!hyd) {
+        g_warning("auralis-store: could not start auralis-hydrate: %s", err->message);
+        g_clear_error(&err);
+        gtk_button_set_label(btn, "Retry");
+        if (buttons) gtk_widget_set_sensitive(buttons, TRUE);
+        return;
+    }
+    /* Keep the app alive until the helper ends, even if the window is closed */
+    g_application_hold(g_application_get_default());
+    g_subprocess_wait_check_async(hyd, NULL, on_prompt_engine_ready, g_object_ref(btn));
 }
 
 static void on_prompt_cancel_clicked(GtkButton *btn, gpointer user_data) {
