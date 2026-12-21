@@ -6,3 +6,4 @@
 /sbin/blkid
 /bin/mount
 /bin/umount
+/usr/bin/openssl
