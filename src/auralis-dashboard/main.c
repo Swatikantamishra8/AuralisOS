@@ -154,12 +154,15 @@ static void on_launch_app(GtkWidget *btn, gpointer data) {
     }
 }
 
-
 static void on_cycle_wallpaper(GtkWidget *btn, gpointer data) {
     (void)btn;
     (void)data;
-    int ret = system("/usr/local/bin/auralis-wallpaper random &");
-    (void)ret;
+    const char *cmd = "/usr/local/bin/auralis-wallpaper random";
+    GError *error = NULL;
+    if (!g_spawn_command_line_async(cmd, &error)) {
+        g_warning("AURALIS-DASHBOARD: Failed to launch '%s': %s", cmd, error ? error->message : "unknown error");
+        g_clear_error(&error);
+    }
 }
 
 static void apply_css(void) {
