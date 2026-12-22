@@ -82,11 +82,11 @@ static void on_next_clicked(GtkWidget *btn, gpointer data) {
 static void on_launch_cmd(GtkWidget *btn, gpointer data) {
     (void)btn;
     const char *cmd = (const char *)data;
-    if (cmd && strlen(cmd) > 0) {
-        char full_cmd[256];
-        snprintf(full_cmd, sizeof(full_cmd), "%s &", cmd);
-        int ret = system(full_cmd);
-        (void)ret;
+    if (!cmd || strlen(cmd) == 0) return;
+    GError *error = NULL;
+    if (!g_spawn_command_line_async(cmd, &error)) {
+        g_warning("AURALIS-WELCOME: Failed to launch '%s': %s", cmd, error ? error->message : "unknown error");
+        g_clear_error(&error);
     }
 }
 
