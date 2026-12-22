@@ -83,12 +83,20 @@ func main() {
 		os.Exit(0)
 	}
 
-	if targetArg == "--hydrate" && len(os.Args) >= 3 {
-		subsystemId := os.Args[2]
+	if targetArg == "--hydrate" {
+		if len(os.Args) < 3 || strings.TrimSpace(os.Args[2]) == "" {
+			fmt.Fprintln(os.Stderr, "[AURALIS-ROUTER] Error: --hydrate requires a subsystem name")
+			fmt.Fprintln(os.Stderr, "Usage: auralis-router --hydrate <subsystem>")
+			os.Exit(1)
+		}
+		subsystemId := strings.TrimSpace(os.Args[2])
 		cmd := exec.Command("auralis-hydrate", "enable", subsystemId)
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
-		_ = cmd.Run()
+		if err := cmd.Run(); err != nil {
+			fmt.Fprintf(os.Stderr, "[AURALIS-ROUTER] Failed to hydrate subsystem '%s': %v\n", subsystemId, err)
+			os.Exit(1)
+		}
 		os.Exit(0)
 	}
 
