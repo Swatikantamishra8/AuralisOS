@@ -346,7 +346,9 @@ static void on_optimize_ram(GtkButton *btn, gpointer user_data) {
     sync();
     int fd = open("/proc/sys/vm/drop_caches", O_WRONLY);
     if (fd >= 0) {
-        write(fd, "3\n", 2);
+        if (write(fd, "3\n", 2) != 2) {
+            g_warning("Failed to write to drop_caches");
+        }
         close(fd);
     }
     update_system_tray(NULL);
@@ -816,7 +818,9 @@ int main(int argc, char *argv[]) {
             }
         }
         /* Fallback: signal all running shell processes */
-        system("killall -USR1 auralis-shell 2>/dev/null");
+        if (system("killall -USR1 auralis-shell 2>/dev/null") != 0) {
+            g_warning("Failed to signal running auralis-shell processes");
+        }
         return 0;
     }
 
