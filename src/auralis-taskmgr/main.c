@@ -350,13 +350,17 @@ static void on_stop_subsystems_clicked(GtkButton *btn, gpointer user_data) {
 
     int fd = open("/proc/sys/vm/drop_caches", O_WRONLY);
     if (fd >= 0) {
-        write(fd, "3\n", 2);
+        if (write(fd, "3\n", 2) != 2) {
+            g_warning("Failed to write to drop_caches");
+        }
         close(fd);
     }
 
     fd = open("/proc/sys/vm/compact_memory", O_WRONLY);
     if (fd >= 0) {
-        write(fd, "1\n", 2);
+        if (write(fd, "1\n", 2) != 2) {
+            g_warning("Failed to write to compact_memory");
+        }
         close(fd);
     }
 
