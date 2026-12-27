@@ -16,6 +16,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <gtk/gtk.h>
 #include <glib.h>
 
@@ -29,6 +30,7 @@ typedef struct {
     
     /* Page 2: Target Selection */
     GtkWidget *combo_targets;
+    GtkWidget *btn_install;
     GtkWidget *entry_user;
     GtkWidget *entry_pass;
     GtkWidget *entry_pass_confirm;
@@ -58,38 +60,214 @@ typedef struct {
 
 static InstallerApp app_data;
 
+
+static void update_install_button(InstallerApp *app) {
+    if (!app->btn_install || !app->combo_targets)
+        return;
+
+    const char *target =
+        gtk_combo_box_get_active_id(GTK_COMBO_BOX(app->combo_targets));
+
+    gtk_widget_set_sensitive(
+        app->btn_install,
+        target && *target && strcmp(target, "none") != 0
+    );
+}
+
+/* Probe whole disks for native installs and NTFS partitions for loopback. */
+/*
+ * Run a command without a shell and capture stdout.
+ */
+static gboolean command_output(gchar **argv, char **output) {
+    gchar *stderr_text = NULL;
+    gint status = 0;
+
+    *output = NULL;
+
+    gboolean spawned = g_spawn_sync(
+        NULL, argv, NULL, G_SPAWN_SEARCH_PATH,
+        NULL, NULL, output, &stderr_text, &status, NULL
+    );
+
+    g_free(stderr_text);
+
+    if (!spawned || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        g_clear_pointer(output, g_free);
+        return FALSE;
+    }
+
+    if (!*output)
+    *output = g_strdup("");
+
+    g_strstrip(*output);
+    return TRUE;
+}
+
+static char *lsblk_field(gchar **tokens, gint count, const char *key) {
+    for (gint i = 0; i < count; i++) {
+        const char *equals = strchr(tokens[i], '=');
+        if (!equals)
+            continue;
+
+        if ((gsize)(equals - tokens[i]) != strlen(key) ||
+            strncmp(tokens[i], key, strlen(key)) != 0)
+            continue;
+
+        return g_strcompress(equals + 1);
+    }
+
+    return g_strdup("");
+}
+
+/*
+ * Returns 1 if identified, 0 if not a live session,
+ * and -1 if a live session exists but its source is unknown.
+ */
+static int detect_live_disk(char **live_disk) {
+    const char *mounts[] = {
+        "/run/live/medium",
+        "/lib/live/mount/medium"
+    };
+
+    *live_disk = NULL;
+    gboolean live_session =
+        g_file_test("/run/live", G_FILE_TEST_IS_DIR) ||
+        g_file_test("/lib/live/mount", G_FILE_TEST_IS_DIR);
+
+    char *source = NULL;
+
+    for (guint i = 0; i < G_N_ELEMENTS(mounts); i++) {
+        char *argv[] = {
+            "findmnt", "-n", "-o", "SOURCE",
+            "--mountpoint", (char *)mounts[i], NULL
+        };
+
+        if (command_output(argv, &source) && source && *source)
+            break;
+
+        g_clear_pointer(&source, g_free);
+    }
+
+    if (!source || !*source) {
+        g_free(source);
+        return live_session ? -1 : 0;
+    }
+
+    if (!g_str_has_prefix(source, "/dev/")) {
+        g_free(source);
+        return -1;
+    }
+
+    char *parent = NULL;
+    char *parent_argv[] = {
+        "lsblk", "-n", "-o", "PKNAME", "--", source, NULL
+    };
+
+    if (command_output(parent_argv, &parent) && parent && *parent) {
+        *live_disk = g_str_has_prefix(parent, "/dev/")
+            ? g_strdup(parent)
+            : g_build_filename("/dev", parent, NULL);
+    } else {
+        *live_disk = g_strdup(source);
+    }
+
+    g_free(parent);
+    g_free(source);
+    return *live_disk ? 1 : -1;
+}
+
+static gboolean valid_device_path(const char *device) {
+    if (!device || !g_str_has_prefix(device, "/dev/"))
+        return FALSE;
+
+    const char *allowed =
+        "/dev/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
+
+    return strspn(device, allowed) == strlen(device);
+}
+
+static gboolean is_ntfs_partition(const char *device) {
+    char *fstype = NULL;
+    char *argv[] = {
+        "blkid", "-s", "TYPE", "-o", "value", "--",
+        (char *)device, NULL
+    };
+
+    if (!command_output(argv, &fstype))
+        return FALSE;
+
+    gboolean result =
+        g_ascii_strcasecmp(fstype, "ntfs") == 0 ||
+        g_ascii_strcasecmp(fstype, "ntfs3") == 0;
+
+    g_free(fstype);
+    return result;
+}
+
+static void append_no_target(InstallerApp *app, const char *message) {
+    gtk_combo_box_text_append(
+        GTK_COMBO_BOX_TEXT(app->combo_targets), "none", message
+    );
+    gtk_combo_box_set_active_id(
+        GTK_COMBO_BOX(app->combo_targets), "none"
+    );
+    update_install_button(app);
+}
+
 /* Probe whole disks for native installs and NTFS partitions for loopback. */
 static void populate_targets(InstallerApp *app) {
     gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(app->combo_targets));
 
-    gboolean loopback = (strcmp(app->selected_mode, "loopback") == 0);
-    FILE *fp = popen("lsblk -b -P -p -n -o NAME,TYPE,SIZE 2>/dev/null", "r");
+    gboolean loopback =
+        strcmp(app->selected_mode, "loopback") == 0;
 
-    if (!fp) {
-        gtk_combo_box_text_append(
-            GTK_COMBO_BOX_TEXT(app->combo_targets),
-            "none", "Unable to enumerate storage devices");
+    char *live_disk = NULL;
+    int live_status = detect_live_disk(&live_disk);
+
+    if (live_status < 0) {
+        append_no_target(
+            app,
+            "Cannot identify live installation media. "
+            "Target selection disabled for safety."
+        );
         return;
     }
 
-    char line[512];
+    char *output = NULL;
+    char *lsblk_argv[] = {
+        "lsblk", "-b", "-P", "-p", "-n",
+        "-o", "PATH,TYPE,SIZE,MODEL,RM,TRAN,PKNAME", NULL
+    };
+
+    if (!command_output(lsblk_argv, &output)) {
+        g_free(live_disk);
+        append_no_target(app, "Unable to enumerate storage devices");
+        return;
+    }
+
+    gchar **lines = g_strsplit(output, "\n", -1);
     int count = 0;
 
-    while (fgets(line, sizeof(line), fp)) {
-        char device[256] = "";
-        char type[32] = "";
-        unsigned long long bytes = 0;
-
-        if (sscanf(line,
-                   "NAME=\"%255[^\"]\" TYPE=\"%31[^\"]\" SIZE=\"%llu\"",
-                   device, type, &bytes) != 3)
+    for (guint i = 0; lines[i] != NULL; i++) {
+        if (!*lines[i])
             continue;
 
-        if (strncmp(device, "/dev/", 5) != 0 ||
-            strspn(device,
-                   "/dev/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
-                != strlen(device))
+        gint token_count = 0;
+        gchar **tokens = NULL;
+
+        if (!g_shell_parse_argv(
+                lines[i], &token_count, &tokens, NULL))
             continue;
+
+        char *device = lsblk_field(tokens, token_count, "PATH");
+        char *type = lsblk_field(tokens, token_count, "TYPE");
+        char *size_text = lsblk_field(tokens, token_count, "SIZE");
+        char *model = lsblk_field(tokens, token_count, "MODEL");
+        char *pkname = lsblk_field(tokens, token_count, "PKNAME");
+        g_strfreev(tokens);
+
+        if (!valid_device_path(device))
+            goto next_device;
 
         const char *base = strrchr(device, '/');
         base = base ? base + 1 : device;
@@ -97,65 +275,86 @@ static void populate_targets(InstallerApp *app) {
         if (g_str_has_prefix(base, "zram") ||
             g_str_has_prefix(base, "loop") ||
             g_str_has_prefix(base, "ram"))
-            continue;
+            goto next_device;
 
-        if (loopback) {
-            if (strcmp(type, "part") != 0)
-                continue;
+        /*
+         * Exclude the live source and its parent disk.
+         * A partition source such as /dev/sda1 resolves to /dev/sda.
+         */
+        if (live_disk) {
+            const char *live_base = strrchr(live_disk, '/');
+            live_base = live_base ? live_base + 1 : live_disk;
 
-            char cmd[512];
-            char fstype[64] = "";
-
-            snprintf(cmd, sizeof(cmd),
-                     "blkid -s TYPE -o value -- '%s' 2>/dev/null",
-                     device);
-
-            FILE *fs_fp = popen(cmd, "r");
-            if (!fs_fp)
-                continue;
-
-            if (fgets(fstype, sizeof(fstype), fs_fp))
-                fstype[strcspn(fstype, "\r\n")] = '\0';
-
-            pclose(fs_fp);
-
-            if (g_ascii_strcasecmp(fstype, "ntfs") != 0 &&
-                g_ascii_strcasecmp(fstype, "ntfs3") != 0)
-                continue;
-        } else {
-            if (strcmp(type, "disk") != 0)
-                continue;
+            if (strcmp(device, live_disk) == 0 ||
+                strcmp(pkname, live_base) == 0)
+                goto next_device;
         }
 
-        char desc[512];
+        if (loopback) {
+            if (strcmp(type, "part") != 0 ||
+                !is_ntfs_partition(device))
+                goto next_device;
+        } else if (strcmp(type, "disk") != 0) {
+            goto next_device;
+        }
+
+        char *endptr = NULL;
+        unsigned long long bytes =
+            g_ascii_strtoull(size_text, &endptr, 10);
+
+        if (!*size_text || !endptr || *endptr != '\0' || bytes == 0)
+            goto next_device;
+
+        char desc[768];
         double gb = (double)bytes / (1024.0 * 1024.0 * 1024.0);
 
         if (loopback) {
             snprintf(desc, sizeof(desc),
                      "Windows NTFS partition %s (%.1f GB)",
                      device, gb);
+        } else if (*model) {
+            snprintf(desc, sizeof(desc),
+                     "%s — %s (%.1f GB); entire disk will be erased",
+                     model, device, gb);
         } else {
             snprintf(desc, sizeof(desc),
-                     "Disk %s (%.1f GB) — entire disk will be erased",
+                     "Disk %s (%.1f GB); entire disk will be erased",
                      device, gb);
         }
 
         gtk_combo_box_text_append(
-            GTK_COMBO_BOX_TEXT(app->combo_targets), device, desc);
+            GTK_COMBO_BOX_TEXT(app->combo_targets), device, desc
+        );
         count++;
+
+next_device:
+        g_free(device);
+        g_free(type);
+        g_free(size_text);
+        g_free(model);
+        g_free(pkname);
     }
 
-    pclose(fp);
+    g_strfreev(lines);
+    g_free(output);
+    g_free(live_disk);
 
     if (count > 0) {
         gtk_combo_box_set_active(GTK_COMBO_BOX(app->combo_targets), 0);
+        update_install_button(app);
     } else {
-        gtk_combo_box_text_append(
-            GTK_COMBO_BOX_TEXT(app->combo_targets),
-            "none",
+        append_no_target(
+            app,
             loopback ? "No NTFS Windows partitions detected"
-                     : "No whole disks detected");
+                     : "No eligible whole disks detected"
+        );
     }
+}
+
+
+static void on_target_changed(GtkComboBox *combo, gpointer user_data) {
+    (void)combo;
+    update_install_button((InstallerApp *)user_data);
 }
 
 /* Backend output and process monitoring */
@@ -656,6 +855,8 @@ static void activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_box_append(GTK_BOX(box_target), lbl_drive);
 
     app->combo_targets = gtk_combo_box_text_new();
+    g_signal_connect(app->combo_targets, "changed",
+                     G_CALLBACK(on_target_changed), app);
     gtk_widget_add_css_class(app->combo_targets, "target-dropdown");
     gtk_box_append(GTK_BOX(box_target), app->combo_targets);
 
@@ -709,12 +910,12 @@ static void activate(GtkApplication *gtk_app, gpointer user_data) {
     gtk_widget_add_css_class(btn_back, "btn-secondary");
     g_signal_connect(btn_back, "clicked", G_CALLBACK(on_back_clicked), app);
 
-    GtkWidget *btn_install = gtk_button_new_with_label("Install AuralisOS Now");
-    gtk_widget_add_css_class(btn_install, "btn-primary");
-    g_signal_connect(btn_install, "clicked", G_CALLBACK(on_install_now_clicked), app);
+    app->btn_install = gtk_button_new_with_label("Install AuralisOS Now");
+    gtk_widget_add_css_class(app->btn_install, "btn-primary");
+    g_signal_connect(app->btn_install, "clicked", G_CALLBACK(on_install_now_clicked), app);
 
     gtk_box_append(GTK_BOX(btn_box_2), btn_back);
-    gtk_box_append(GTK_BOX(btn_box_2), btn_install);
+    gtk_box_append(GTK_BOX(btn_box_2), app->btn_install);
     gtk_box_append(GTK_BOX(box_target), btn_box_2);
 
     gtk_stack_add_named(GTK_STACK(app->stack), box_target, "target");
