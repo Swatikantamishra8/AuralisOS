@@ -24,7 +24,7 @@
 
 </div>
 
-**AuralisOS** is an ultra-low-memory, multi-architecture execution platform based on Alpine Linux (x86_64, musl libc, OpenRC init). It boots in under 5 seconds, maintains an **idle memory footprint under 95 MB RAM with a full Wayland graphical desktop running**, routes binaries across four execution ecosystems (Windows PE, Android APK, Debian/Fedora Linux, and Apple macOS), and features a zero-repartitioning Windows loopback installer allowing it to co-exist inside a single `C:\AuralisOS\rootfs.img` file next to Windows.
+**AuralisOS** is a lightweight, multi-architecture execution platform based on **Debian 13 (Trixie)** with glibc, with Alpine Linux retained as the legacy build. It routes binaries across four execution ecosystems (Windows PE, Android APK, Debian/Fedora Linux, and Apple macOS), and features a zero-repartitioning Windows loopback installer allowing it to co-exist inside a single `C:\AuralisOS\rootfs.img` file next to Windows.
 
 > **Current base:** AuralisOS now builds on **Debian 13 (Trixie)** with glibc ([UX-25](ISSUES.md)). The Alpine Linux pipeline described in parts of this README is kept as the legacy build. New contributors should start with the Debian build in the [Quick Start](#build-pipeline--quick-start).
 
