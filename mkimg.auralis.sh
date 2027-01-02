@@ -23,6 +23,35 @@ profile_auralis() {
         fi
     done
 
+    build_kernel() {
+        local _flavor="$2" _modloopsign= _add
+        shift 3
+        local _pkgs="$@ openssl"
+        if [ "$modloop_sign" = "yes" ]; then
+            _modloopsign="--modloopsign --apk-pubkey $_abuild_pubkey"
+            if [ -z "$PACKAGER_PRIVKEY" ]; then
+                error "Need \$PACKAGER_PRIVKEY to be set for modloop_sign=yes"
+                return 1
+            fi
+        fi
+        update-kernel \
+            $_hostkeys \
+            $_modloopsign \
+            --media \
+            --cache-dir "$APKROOT/etc/apk/cache" \
+            --keys-dir "$APKROOT/etc/apk/keys" \
+            --flavor "$_flavor" \
+            --arch "$ARCH" \
+            --package "$_pkgs" \
+            --feature "$initfs_features" \
+            --modloopfw "$modloopfw" \
+            --repositories-file "$APKROOT/etc/apk/repositories" \
+            "$DESTDIR"
+        for _add in $boot_addons; do
+            apk fetch --root "$APKROOT" --quiet --stdout $_add | tar -C "${DESTDIR}" -zx boot/
+        done
+    }
+
     # OS Identification & ISO Metadata
     title="AuralisOS"
     desc="AuralisOS Ultra-Low-Memory Linux Distribution (<95MB RAM Idle)"
@@ -57,7 +86,7 @@ profile_auralis() {
     # - eudev, kmod: Hotplug device manager & kernel module loader for PCI/USB modalias matching
     # - zram-init: Automatic compressed RAM swap creation using zstd algorithm
     # - util-linux, shadow, doas: Minimal system administration utilities
-    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas"
+    apks="alpine-base alpine-conf eudev kmod zram-init util-linux busybox busybox-extras shadow doas openssl"
 
     # 2. Kernel packages
     apks="$apks linux-lts"

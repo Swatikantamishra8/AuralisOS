@@ -42,6 +42,7 @@ RUN apk update && apk add --no-cache \
     shadow \
     sudo \
     ca-certificates \
+    openssl \
     gettext
 
 # 2. Desktop & Toolchain Prerequisites
