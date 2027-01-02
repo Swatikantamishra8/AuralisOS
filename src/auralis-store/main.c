@@ -208,7 +208,7 @@ static void load_catalog_apps(void) {
         { "organicmaps", "Organic Maps", "2024.10", "Navigation", "android", "waydroid",
           "applications-internet", "OrganicMaps.apk", "68 MB",
           "Fast, completely offline privacy-first navigation maps powered by OpenStreetMap.",
-          "https://github.com/organicmaps/organicmaps/releases", "" },
+          "https://github.com/organicmaps/organicmaps/releases/download/2026.12.02-5-android/OrganicMaps-26120205-web-release.apk", "d2cf20e0d4b8b092f7a9fbc693359e41cf4eae48da2b62ee3fdc0d1d38a1f010" },
         { "obsidian", "Obsidian Notes", "1.7.4", "Productivity", "linux", "distrobox",
           "text-x-generic", "obsidian_1.7.4_amd64.deb", "88 MB",
           "Knowledge base that works on top of local plain text Markdown files.",
