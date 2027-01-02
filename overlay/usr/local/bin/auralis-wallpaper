@@ -60,8 +60,37 @@ case "$CHOSEN" in
         NAME="cyber"
         ;;
     random)
-        NAME=$(ls "$BG_DIR"/auralis-glass-*.png 2>/dev/null | sort -R | head -n1)
-        IMG="$NAME"
+        # Keep "random" as the saved mode so subsequent launches pick anew
+        NAME="random"
+        set -- "$BG_DIR"/auralis-glass-*.png
+        if [ -f "$1" ]; then
+            if command -v shuf >/dev/null 2>&1; then
+                idx="$(shuf -i "1-$#" -n 1)"
+            else
+                idx="$(awk -v n="$#" -v pid="$$" -v sec="$(date +%s 2>/dev/null || echo 1)" '
+                    BEGIN {
+                        up = 0
+                        if ((rc = (getline line < "/proc/uptime")) > 0) {
+                            up = int((line + 0) * 100)
+                        }
+                        if (rc >= 0) close("/proc/uptime")
+                        srand((sec * 100 + up) * 131 + pid)
+                        for (i = 0; i < 5; i++) rand()
+                        print int(rand() * n) + 1
+                    }
+                ')"
+            fi
+            case "$idx" in
+                ''|*[!0-9]*) idx=1 ;;
+            esac
+            if [ "$idx" -lt 1 ] || [ "$idx" -gt "$#" ]; then
+                idx=1
+            fi
+            shift "$((idx - 1))"
+            IMG="$1"
+        else
+            IMG=""
+        fi
         ;;
     list)
         echo "Available Wallpapers:"
