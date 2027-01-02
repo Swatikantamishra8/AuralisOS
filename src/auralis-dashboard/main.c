@@ -146,19 +146,23 @@ static gboolean update_telemetry(gpointer data) {
 static void on_launch_app(GtkWidget *btn, gpointer data) {
     (void)btn;
     const char *cmd = (const char *)data;
-    if (cmd && strlen(cmd) > 0) {
-        char full_cmd[256];
-        snprintf(full_cmd, sizeof(full_cmd), "%s &", cmd);
-        int ret = system(full_cmd);
-        (void)ret;
+    if (!cmd || strlen(cmd) == 0) return;
+    GError *error = NULL;
+    if (!g_spawn_command_line_async(cmd, &error)) {
+        g_warning("AURALIS-DASHBOARD: Failed to launch '%s': %s", cmd, error ? error->message : "unknown error");
+        g_clear_error(&error);
     }
 }
 
 static void on_cycle_wallpaper(GtkWidget *btn, gpointer data) {
     (void)btn;
     (void)data;
-    int ret = system("/usr/local/bin/auralis-wallpaper random &");
-    (void)ret;
+    const char *cmd = "/usr/local/bin/auralis-wallpaper random";
+    GError *error = NULL;
+    if (!g_spawn_command_line_async(cmd, &error)) {
+        g_warning("AURALIS-DASHBOARD: Failed to launch '%s': %s", cmd, error ? error->message : "unknown error");
+        g_clear_error(&error);
+    }
 }
 
 static void apply_css(void) {
