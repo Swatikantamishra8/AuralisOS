@@ -146,7 +146,7 @@
       "size_mb": 11.2,
       "description": "Installable catalogue of FOSS (Free and Open Source Software) applications for Android.",
       "download_url": "https://f-droid.org/repo/org.fdroid.fdroid_2001001.apk",
-      "sha256": "69893d6b10c79df1c01d364e942b2602b2090f9707dd074260d7d842c87e90bb */tmp/fdroid-versioned.apk"
+      "sha256": "69893d6b10c79df1c01d364e942b2602b2090f9707dd074260d7d842c87e90bb"
     }
   ]
 }

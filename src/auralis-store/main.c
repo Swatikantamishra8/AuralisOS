@@ -194,7 +194,7 @@ static void load_catalog_apps(void) {
         { "7zip", "7-Zip Archiver", "24.08", "Utilities", "windows", "wine",
           "package-x-generic", "7z2408-x64.exe", "1.6 MB",
           "High-compression multi-format file archiver (7z, zip, tar, wim).",
-          "https://www.7-zip.org/a/7z2408-x64.exe", "" },
+          "https://www.7-zip.org/a/7z2408-x64.exe", "67cb9d3452c9dd974b04f4a5fd842dbcba8184f2344ff72e3662d7cdb68b099b" },
         { "notepadpp", "Notepad++", "8.6.9", "Development", "windows", "wine",
           "accessories-text-editor", "npp.8.6.9.Installer.x64.exe", "4.5 MB",
           "Feature-rich source code and text editor with syntax highlighting.",
